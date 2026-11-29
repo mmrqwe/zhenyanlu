@@ -10,19 +10,19 @@ const de = [
     "e": "Wir betonen, dass das Wesen der Revolution ein erbitterter Klassenkampf ist und dass die Revolution nicht durch gemäßigte Reformmethoden ersetzt werden kann. Angesichts schwerer Unterdrückung können wir das Schicksal der Unterdrückten nur dann wirklich ändern, wenn wir den Kampf wagen."
   },
   {
-    "q": "Die Überkorrektur muss übermäßig sein, aber die Korrektur darf nicht übermäßig sein.",
+    "q": "Um ein Unrecht zu korrigieren, muss man das normale Maß überschreiten, sonst lässt es sich nicht korrigieren",
     "s": "„Inspektionsbericht über die Bauernbewegung in Hunan“ (März 1927)",
     "e": "Um die alte Feudalordnung zu beenden, müssen radikale revolutionäre Methoden statt schrittweiser Reformen eingesetzt werden. Der Abbau fest verwurzelter alter Systeme erfordert manchmal mehr als herkömmliche Anstrengungen."
   },
   {
     "q": "Ohne Untersuchung gibt es kein Rederecht.",
-    "s": "„Vorwort und Nachwort zu „Rural Survey““ (März 1941)",
+    "s": "„Gegen den Buchstabenglauben“ (Mai 1930)",
     "e": "Alle Schlussfolgerungen werden am Ende der Untersuchung gezogen, nicht am Anfang. Wenn Sie zufällige Kommentare abgeben, ohne Nachforschungen anzustellen, werden Sie in zehn von zehn Fällen scheitern. Dies ist der Kern der ideologischen Linie, die Wahrheit anhand von Fakten zu suchen – ausgehend von der Realität und nicht von der subjektiven Vorstellungskraft."
   },
   {
     "q": "Diene den Menschen mit ganzem Herzen",
     "s": "„Über die Koalitionsregierung“ (April 1945)",
-    "e": "Dies ist der grundlegende Zweck unserer Partei und Armee. Ausgangspunkt und Endpunkt aller Arbeit sollten die Interessen des Volkes sein. Diese fünf Wörter sind der höchste Maßstab zum Testen aller Verhaltensweisen."
+    "e": "Dies ist der grundlegende Zweck von Partei und Armee. Ausgangs- und Zielpunkt jeder Arbeit müssen die Interessen des Volkes sein. Dieser Grundsatz ist der höchste Maßstab für jedes Handeln."
   },
   {
     "q": "Menschen werden immer sterben, aber die Bedeutung des Todes ist eine andere. Für das Wohl der Menschen zu sterben ist wichtiger als der Berg Tai",
@@ -146,12 +146,12 @@ const de = [
   },
   {
     "q": "Der landesweite Sieg ist nur der erste Schritt auf einem langen Marsch über Tausende von Kilometern.",
-    "s": "Bericht der zweiten Plenarsitzung des Siebten Zentralkomitees der Kommunistischen Partei Chinas (März 1949)",
+    "s": "„Bericht auf der Zweiten Plenartagung des VII. Zentralkomitees der KP Chinas“ (März 1949)",
     "e": "Eine nüchterne Warnung am Vorabend des Sieges der Revolution: Lassen Sie sich vom Sieg nicht blenden, denn vor Ihnen liegen größere Herausforderungen. Jedes Mal, wenn Sie etwas erreichen, ist es nur ein neuer Ausgangspunkt."
   },
   {
     "q": "Wir müssen sicherstellen, dass die Genossen weiterhin einen bescheidenen, umsichtigen und nicht arroganten und ungestümen Arbeitsstil beibehalten.",
-    "s": "Bericht der zweiten Plenarsitzung des Siebten Zentralkomitees der Kommunistischen Partei Chinas (März 1949)",
+    "s": "„Bericht auf der Zweiten Plenartagung des VII. Zentralkomitees der KP Chinas“ (März 1949)",
     "e": "Die „zwei Muss“ sind Selbsterkenntnis, bevor man nach Peking geht, um die Prüfung abzulegen, und sie sind immer noch wichtige Prinzipien für Leben und Arbeit. Die gefährlichsten Feinde des Erfolgs sind Stolz und Ungeduld."
   },
   {
@@ -195,7 +195,7 @@ const de = [
     "e": "Dies ist der grundlegende Glaube an die Gesetze der Geschichte. Ganz gleich, wie viele Rückschläge wir erleiden, die allgemeine Richtung der Geschichte zeigt vorwärts. Wenn Sie an dieser Überzeugung festhalten, werden Sie nicht durch vorübergehende Schwierigkeiten besiegt."
   },
   {
-    "q": "Scheitern ist die Mutter des Erfolgs",
+    "q": "Misserfolg ist wahrlich die Mutter des Erfolgs",
     "s": "„Strategische Fragen im chinesischen Unabhängigkeitskrieg“ (Dezember 1936)",
     "e": "In jedem Scheitern liegt der Keim des Erfolgs. Der Schlüssel liegt darin, aus Ihren Fehlern lernen zu können. Die Angst vor dem Scheitern selbst ist das größte Scheitern."
   },
@@ -206,7 +206,7 @@ const de = [
   },
   {
     "q": "Ein Stück weißes Papier, keine Belastung, einfach die neuesten und schönsten Wörter zu schreiben, einfach die neuesten und schönsten Bilder zu zeichnen",
-    "s": "„Einführung einer Genossenschaft“ (1958)",
+    "s": "„Vorstellung einer Genossenschaft“ (April 1958)",
     "e": "Rückständig und leer zu sein ist nicht schrecklich, bedeutet aber, dass es keinen historischen Ballast gibt und dass wir bei Null anfangen und etwas Neues und Schönes schaffen können."
   },
   {
@@ -275,7 +275,7 @@ const de = [
     "e": "Dieser Artikel lehnt es ab, prinzipienlose Entgegenkommen als Solidarität zu betrachten. Wirklich verantwortlich zu sein bedeutet nicht, Konflikte zu vermeiden, sondern den Mut zu haben, auf Probleme hinzuweisen und Korrekturen für das gemeinsame Ziel voranzutreiben."
   },
   {
-    "q": "Der Sieg kommt selten durch schnelles Denken. Schauen Sie sich zunächst die langfristigen Bedingungen an und legen Sie dann die Etappen und den Rhythmus fest.",
+    "q": "Der Sieg kommt selten durch eine schnelle Entscheidung; erst die langfristigen Bedingungen klar erkennen, dann Phasen und Tempo planen",
     "s": "Das Thema ist ein Auszug aus „On Protracted War“ (Mai 1938)",
     "e": "Der Kern des Artikels besteht nicht nur darin, Vertrauen in die Aussichten zu haben, sondern darin, den Feind und unsere Streitkräfte, das internationale Umfeld, die politische Mobilisierung und die strategischen Phasen gemeinsam zu beurteilen, um blinden Pessimismus oder blinden Optimismus zu vermeiden."
   },
@@ -777,7 +777,7 @@ const de = [
   {
     "q": "Ob eine groß angelegte Kampagne wirksam sein kann, hängt davon ab, ob sie die Orte erreicht, an denen es zu den schlimmsten Missständen kommt.",
     "s": "Das Thema ist ein Auszug aus „Der große Sieg der drei Bewegungen“ (Oktober 1951)",
-    "e": "Der Artikel fasst die Ergebnisse mehrerer Kampagnen zusammen und betont die gemeinsame Bedeutung von Anti-Korruption, Anti-Verschwendung und Anti-Bürokratie."
+    "e": "Die Rede fasst die Ergebnisse der drei großen Bewegungen – Widerstand gegen die US-Aggression und Hilfe für Korea, Bodenreform und Bekämpfung der Konterrevolution – zusammen und betont die Bedeutung breiter Mobilisierung für die Festigung des neuen Staates."
   },
   {
     "q": "Um mit alten Missbräuchen aufzuräumen, muss man nicht nur ein paar Fälle untersuchen, sondern die Gelegenheit nutzen, um Moral und Ordnung wiederherzustellen.",
@@ -906,7 +906,7 @@ const de = [
   },
   {
     "q": "Ohne korrekte politische Ansichten gibt es keine Seele.",
-    "s": "„Über die Korrektur falscher Gedanken innerhalb der Partei“ (Dezember 1929)",
+    "s": "„Über die richtige Behandlung der Widersprüche im Volke“ (Februar 1957)",
     "e": "Egal wie leistungsfähig das Team ist, wenn es nicht die richtige politische Haltung und Richtung hat, verlieren seine Aktionen leicht ihre Seele und weichen vom Ziel ab."
   },
   {
@@ -921,7 +921,7 @@ const de = [
   },
   {
     "q": "Richtlinien und Strategien sind das Leben der Partei",
-    "s": "„Über die Politik“ (Dezember 1940)",
+    "s": "„Rundschreiben über die Lage“ (März 1948)",
     "e": "Die Umsetzung der Route hängt von Richtlinien und Strategien ab. Sobald die Richtung falsch ausgerichtet ist, verliert das Gesamtwerk seine Vitalität."
   },
   {
@@ -931,12 +931,12 @@ const de = [
   },
   {
     "q": "Wir sind nicht nur gut darin, eine alte Welt zu zerstören, wir werden auch gut darin sein, eine neue aufzubauen",
-    "s": "Bericht der zweiten Plenarsitzung des Siebten Zentralkomitees der Kommunistischen Partei Chinas (März 1949)",
+    "s": "„Bericht auf der Zweiten Plenartagung des VII. Zentralkomitees der KP Chinas“ (März 1949)",
     "e": "Die Revolution stürzt nicht nur das alte System, sondern hat auch die Fähigkeit, eine neue Ordnung, ein neues Land und ein neues gesellschaftliches Leben aufzubauen."
   },
   {
-    "q": "Demut führt dazu, dass Menschen Fortschritte machen, Stolz lässt Menschen zurückfallen",
-    "s": "„Rede auf dem Nationalkongress der Kommunistischen Partei Chinas“ (März 1955)",
+    "q": "Bescheidenheit bringt Fortschritt, Hochmut führt zum Rückschritt",
+    "s": "„Eröffnungsansprache auf dem VIII. Parteitag der KP Chinas“ (September 1956)",
     "e": "Je bescheidener Sie angesichts Ihrer Erfolge sein können, desto einfacher wird es sein, weitere Fortschritte zu machen. Sobald Sie selbstgefällig werden, werden Sie oft stagnieren oder sogar Rückschritte machen."
   },
   {
@@ -946,7 +946,7 @@ const de = [
   },
   {
     "q": "Das Furchtbarste auf der Welt ist das Wort „Ernsthaftigkeit“, und die Kommunistische Partei meint es am ernstesten.",
-    "s": "„Rede auf der Moskauer Konferenz der Kommunistischen und Arbeiterparteien“ (November 1957)",
+    "s": "„Gespräch mit chinesischen Studenten und Praktikanten in Moskau“ (November 1957)",
     "e": "Das Schrecklichste daran, Dinge zu tun, ist Oberflächlichkeit und Oberflächlichkeit. Nur wenn man bis zum Ende wirklich aufrichtig und gewissenhaft ist, können die Dinge Bestand haben und erreicht werden."
   },
   {
@@ -956,17 +956,17 @@ const de = [
   },
   {
     "q": "Kämpfe keinen unvorbereiteten Kampf, kämpfe keinen unsicheren Kampf",
-    "s": "„Strategische Fragen im chinesischen Unabhängigkeitskrieg“ (Dezember 1936)",
+    "s": "„Die gegenwärtige Lage und unsere Aufgaben“ (Dezember 1947)",
     "e": "Blindes Zuschlagen wird nur einen höheren Preis zahlen. Wirklich wirksames Handeln muss auf angemessener Vorbereitung und Sicherheit basieren."
   },
   {
     "q": "Rette dich selbst und vernichte die Feinde",
-    "s": "„Strategische Fragen im chinesischen Unabhängigkeitskrieg“ (Dezember 1936)",
+    "s": "„Über den langwierigen Krieg“ (Mai 1938)",
     "e": "Die Kriegsführung muss zunächst die wirksamen Kräfte bewahren und dann die Gelegenheit nutzen, um den Feind zu vernichten. Dies ist das Grundprinzip für den Umgang mit dem Verhältnis zwischen Angriff und Verteidigung."
   },
   {
     "q": "Der Feind des Lernens ist die eigene Zufriedenheit",
-    "s": "„Unser Lernen verändern“ (Mai 1941)",
+    "s": "„Die Rolle der Kommunistischen Partei Chinas im nationalen Krieg“ (Oktober 1938)",
     "e": "Das Lernen wird am leichtesten durch „Ich verstehe schon“ unterbrochen. Nur wenn Sie die Selbstgefälligkeit loslassen, können Ihr Wissen und Ihr Urteilsvermögen weiter wachsen."
   },
   {
@@ -986,7 +986,7 @@ const de = [
   },
   {
     "q": "Ein Mensch muss etwas Geist besitzen",
-    "s": "„Rede auf der Nationalen Konferenz der Kommunistischen Partei Chinas“ (März 1955)",
+    "s": "„Rede auf der Zweiten Plenartagung des VIII. Zentralkomitees der KP Chinas“ (November 1956)",
     "e": "Über die materiellen Bedingungen hinaus kann der Mensch am wenigsten auf einen bestimmten geistigen Zustand verzichten. Ob in guten oder schlechten Zeiten – solange dieser Geist bleibt, lassen sich Dinge fortführen."
   },
   {

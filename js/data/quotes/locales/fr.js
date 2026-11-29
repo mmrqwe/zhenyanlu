@@ -10,19 +10,19 @@ const fr = [
     "e": "Soulignant que l’essence de la révolution est une lutte de classes acharnée, la révolution ne peut être remplacée par des méthodes de réforme modérées. Face à une lourde oppression, ce n’est qu’en osant se battre que nous pourrons véritablement changer le sort des opprimés."
   },
   {
-    "q": "La surcorrection doit être excessive, mais la correction ne doit pas être excessive.",
+    "q": "Il faut dépasser la mesure pour redresser un tort, sinon on ne peut le redresser",
     "s": "\"Rapport d'inspection sur le mouvement paysan du Hunan\" (mars 1927)",
     "e": "Pour mettre fin à l’ancien ordre féodal, il faut recourir à des méthodes révolutionnaires radicales plutôt qu’à des réformes progressives. Briser les anciens systèmes bien établis nécessite parfois plus que des efforts conventionnels."
   },
   {
     "q": "Sans enquête, il n’y a pas de droit de parole.",
-    "s": "\"Préface et post-scriptum de\" Rural Survey \"\" (mars 1941)",
+    "s": "« Contre le culte du livre » (mai 1930)",
     "e": "Toutes les conclusions sont tirées à la fin de l’enquête et non au début. Si vous faites des commentaires aléatoires sans faire de recherche, vous échouerez dix fois sur dix. C’est là le cœur de la ligne idéologique consistant à rechercher la vérité à partir des faits – en partant de la réalité plutôt que de l’imagination subjective."
   },
   {
     "q": "Servir le peuple de tout cœur",
     "s": "\"Sur le gouvernement de coalition\" (avril 1945)",
-    "e": "C'est l'objectif fondamental de notre parti et de notre armée. Le point de départ et le point final de tout travail doivent être les intérêts du peuple. Ces cinq mots constituent la norme la plus élevée pour tester tous les comportements."
+    "e": "Tel est le principe fondamental du parti et de l’armée : tout travail doit partir de l’intérêt du peuple et y aboutir. Cette maxime est le critère suprême de toute action."
   },
   {
     "q": "Les gens vont toujours mourir, mais le sens de la mort est différent. Mourir pour le bien du peuple est plus important que le mont Tai",
@@ -146,12 +146,12 @@ const fr = [
   },
   {
     "q": "Gagner la victoire nationale n’est que la première étape d’une longue marche de plusieurs milliers de kilomètres.",
-    "s": "Rapport de la deuxième session plénière du septième Comité central du Parti communiste chinois (mars 1949)",
+    "s": "« Rapport à la deuxième session plénière du VIIe Comité central du Parti communiste chinois » (mars 1949)",
     "e": "Un sobre avertissement à la veille de la victoire de la révolution : ne vous laissez pas éblouir par la victoire, car de plus grands défis nous attendent. Chaque fois que vous réalisez quelque chose, ce n'est qu'un nouveau point de départ."
   },
   {
     "q": "Nous devons veiller à ce que nos camarades continuent à maintenir un style de travail modeste, prudent, non arrogant et impétueux.",
-    "s": "Rapport de la deuxième session plénière du septième Comité central du Parti communiste chinois (mars 1949)",
+    "s": "« Rapport à la deuxième session plénière du VIIe Comité central du Parti communiste chinois » (mars 1949)",
     "e": "Les « deux incontournables » sont la conscience de soi avant d'aller à Pékin pour passer l'examen, et ce sont toujours des principes importants pour la vie et le travail. Les ennemis les plus dangereux du succès sont l’orgueil et l’impatience."
   },
   {
@@ -195,7 +195,7 @@ const fr = [
     "e": "C’est la croyance fondamentale dans les lois de l’histoire. Quels que soient les revers auxquels nous sommes confrontés, la direction générale de l’histoire est vers l’avant. Si vous maintenez cette croyance, vous ne serez pas vaincu par des difficultés passagères."
   },
   {
-    "q": "L'échec est la mère du succès",
+    "q": "L’échec est en effet la mère du succès",
     "s": "« Questions stratégiques dans la guerre révolutionnaire en Chine » (décembre 1936)",
     "e": "Chaque échec contient les germes du succès. La clé est de pouvoir apprendre de vos échecs. La peur de l’échec en elle-même est le plus grand échec."
   },
@@ -206,7 +206,7 @@ const fr = [
   },
   {
     "q": "Un morceau de papier blanc, sans fardeau, facile à écrire les mots les plus récents et les plus beaux, facile à dessiner les images les plus récentes et les plus belles",
-    "s": "\"Présentation d'une coopérative\" (1958)",
+    "s": "« Présentation d’une coopérative » (avril 1958)",
     "e": "Être arriéré et vierge n’est pas terrible, mais cela signifie qu’il n’y a pas de bagage historique et que nous pouvons repartir de zéro et créer quelque chose de nouveau et de beau."
   },
   {
@@ -275,7 +275,7 @@ const fr = [
     "e": "Cet article s’oppose au traitement des accommodements sans principes comme de la solidarité. Être véritablement responsable, ce n’est pas éviter les conflits, mais oser signaler les problèmes et promouvoir des corrections pour l’objectif commun."
   },
   {
-    "q": "La victoire vient rarement d’une réflexion rapide. Examinez d'abord les conditions à long terme, puis organisez les étapes et le rythme.",
+    "q": "La victoire vient rarement d’une décision rapide ; il faut d’abord discerner les conditions de long terme, puis organiser étapes et rythme",
     "s": "Le thème est extrait de \"On Protracted War\" (mai 1938)",
     "e": "L'essentiel de l'article n'est pas seulement d'avoir confiance dans les perspectives, mais de juger ensemble l'ennemi et nos forces, l'environnement international, la mobilisation politique et les étapes stratégiques pour éviter un pessimisme aveugle ou un optimisme aveugle."
   },
@@ -777,7 +777,7 @@ const fr = [
   {
     "q": "L’efficacité d’une campagne à grande échelle dépend de sa capacité à atteindre les endroits où les abus sont les plus graves.",
     "s": "Le thème est extrait de \"La Grande Victoire des Trois Mouvements\" (octobre 1951)",
-    "e": "L'article résume les résultats de plusieurs campagnes et souligne l'importance commune de la lutte contre la corruption, la lutte contre le gaspillage et la lutte contre la bureaucratie."
+    "e": "Ce discours résume les résultats des trois grands mouvements — Résistance à l’agression américaine et aide à la Corée, réforme agraire et répression des contre-révolutionnaires — soulignant le rôle de la mobilisation collective pour consolider l’État naissant."
   },
   {
     "q": "Nettoyer les anciens abus ne consiste pas seulement à enquêter sur quelques cas, mais à profiter de l’occasion pour reconstruire les mœurs et l’ordre.",
@@ -906,7 +906,7 @@ const fr = [
   },
   {
     "q": "Sans opinions politiques correctes, il n’y a pas d’âme.",
-    "s": "\"Sur la correction des mauvaises pensées au sein du Parti\" (décembre 1929)",
+    "s": "« De la juste solution des contradictions au sein du peuple » (février 1957)",
     "e": "Quelle que soit la capacité de l'équipe, si elle n'a pas une position et une direction politiques correctes, ses actions perdront facilement leur âme et s'écarteront de l'objectif."
   },
   {
@@ -921,7 +921,7 @@ const fr = [
   },
   {
     "q": "Les politiques et les stratégies sont la vie du parti",
-    "s": "\"Sur la politique\" (décembre 1940)",
+    "s": "« Circulaire sur la situation » (mars 1948)",
     "e": "La mise en œuvre de l'itinéraire dépend des politiques et des stratégies. Une fois la direction mal alignée, l’ensemble du travail perdra sa vitalité."
   },
   {
@@ -931,12 +931,12 @@ const fr = [
   },
   {
     "q": "Non seulement nous sommes doués pour détruire un vieux monde, mais nous serons également doués pour en construire un nouveau.",
-    "s": "Rapport de la deuxième session plénière du septième Comité central du Parti communiste chinois (mars 1949)",
+    "s": "« Rapport à la deuxième session plénière du VIIe Comité central du Parti communiste chinois » (mars 1949)",
     "e": "La révolution ne renverse pas seulement l’ancien système, mais elle a aussi la capacité de construire un nouvel ordre, un nouveau pays et une nouvelle vie sociale."
   },
   {
-    "q": "L'humilité fait progresser les gens, la fierté fait prendre du retard",
-    "s": "\"Discours au Congrès national du Parti communiste chinois\" (mars 1955)",
+    "q": "La modestie fait progresser, l’orgueil fait reculer",
+    "s": "« Discours d’ouverture du VIIIe Congrès national du Parti communiste chinois » (septembre 1956)",
     "e": "Plus vous serez humble face à vos réalisations, plus il vous sera facile de continuer à progresser ; une fois que vous devenez complaisant, vous stagnez souvent, voire régressez."
   },
   {
@@ -946,7 +946,7 @@ const fr = [
   },
   {
     "q": "La chose la plus effrayante au monde est le mot « gravité », et le Parti communiste est le plus sérieux à ce sujet.",
-    "s": "\"Discours à la Conférence des partis communistes et ouvriers de Moscou\" (novembre 1957)",
+    "s": "« Entretien avec des étudiants et stagiaires chinois à Moscou » (novembre 1957)",
     "e": "Ce qui fait le plus peur dans l’action, c’est la superficialité et le caractère superficiel. Ce n’est qu’en étant vraiment sincère et consciencieux jusqu’au bout que les choses pourront tenir et s’accomplir."
   },
   {
@@ -956,17 +956,17 @@ const fr = [
   },
   {
     "q": "Ne menez pas une bataille non préparée, ne menez pas une bataille incertaine",
-    "s": "« Questions stratégiques dans la guerre révolutionnaire en Chine » (décembre 1936)",
+    "s": "« La situation actuelle et nos tâches » (décembre 1947)",
     "e": "Frapper aveuglément ne fera que payer un prix plus élevé. Une action véritablement efficace doit reposer sur une préparation et une assurance adéquates."
   },
   {
     "q": "Sauvez-vous et détruisez les ennemis",
-    "s": "« Questions stratégiques dans la guerre révolutionnaire en Chine » (décembre 1936)",
+    "s": "« De la guerre prolongée » (mai 1938)",
     "e": "La direction de la guerre doit d'abord préserver les forces efficaces, puis saisir l'opportunité d'anéantir l'ennemi. C’est le principe de base pour gérer la relation entre l’attaque et la défense."
   },
   {
     "q": "L'ennemi de l'apprentissage est votre propre satisfaction",
-    "s": "\"Transformer notre apprentissage\" (mai 1941)",
+    "s": "« Le rôle du Parti communiste chinois dans la guerre nationale » (octobre 1938)",
     "e": "L'apprentissage est plus facilement interrompu par « Je comprends déjà ». Ce n’est qu’en abandonnant la complaisance que vos connaissances et votre jugement pourront continuer à croître."
   },
   {
@@ -986,7 +986,7 @@ const fr = [
   },
   {
     "q": "Une personne doit avoir un peu d'esprit",
-    "s": "« Discours à la Conférence nationale du Parti communiste chinois » (mars 1955)",
+    "s": "« Discours à la deuxième session plénière du VIIIe Comité central du Parti communiste chinois » (novembre 1956)",
     "e": "Au-delà des conditions matérielles, ce dont l'homme ne peut le moins se passer, c'est d'un certain état d'esprit. Dans la prospérité comme dans l'adversité, tant que cet esprit demeure, on peut continuer à avancer."
   },
   {

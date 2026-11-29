@@ -10,19 +10,19 @@ const en = [
     "e": "Emphasizing that the essence of revolution is fierce class struggle, revolution cannot be replaced by moderate reform methods. In the face of heavy oppression, only by daring to fight can we truly change the fate of the oppressed."
   },
   {
-    "q": "Overcorrection must be excessive, but correction must not be excessive.",
+    "q": "Proper limits have to be exceeded in order to right a wrong, or else the wrong cannot be righted",
     "s": "\"Inspection Report on the Peasant Movement in Hunan\" (March 1927)",
     "e": "To end the old feudal order, radical revolutionary methods rather than incremental reforms must be used. Breaking down entrenched old systems sometimes requires more than conventional efforts."
   },
   {
     "q": "Without investigation, there is no right to speak.",
-    "s": "\"Preface and Postscript to \"Rural Survey\"\" (March 1941)",
+    "s": "\"Oppose Book Worship\" (May 1930)",
     "e": "All conclusions are drawn at the end of the investigation, not at the beginning. If you make random comments without doing research, you will fail ten times out of ten. This is the core of the ideological line of seeking truth from facts - proceeding from reality rather than subjective imagination."
   },
   {
     "q": "Serve the people wholeheartedly",
     "s": "\"On Coalition Government\" (April 1945)",
-    "e": "This is the fundamental purpose of our party and army. The starting point and end point of all work should be the interests of the people. These five words are the highest standard for testing all behaviors."
+    "e": "This is the fundamental purpose of our party and army. The starting point and end point of all work should be the interests of the people. This principle is the highest standard for testing all actions."
   },
   {
     "q": "People are always going to die, but the meaning of death is different. To die for the benefit of the people is more important than Mount Tai",
@@ -146,12 +146,12 @@ const en = [
   },
   {
     "q": "Winning nationwide victory is only the first step in a long march of thousands of miles.",
-    "s": "Report of the Second Plenary Session of the Seventh Central Committee of the Communist Party of China (March 1949)",
+    "s": "\"Report to the Second Plenary Session of the Seventh Central Committee of the Communist Party of China\" (March 1949)",
     "e": "A sober warning on the eve of the victory of the revolution: Don’t be dazzled by victory, for greater challenges lie ahead. Any time you achieve something, it's just a new starting point."
   },
   {
     "q": "We must ensure that comrades continue to maintain a modest, prudent, and non-arrogant and impetuous style of work.",
-    "s": "Report of the Second Plenary Session of the Seventh Central Committee of the Communist Party of China (March 1949)",
+    "s": "\"Report to the Second Plenary Session of the Seventh Central Committee of the Communist Party of China\" (March 1949)",
     "e": "The \"two musts\" are self-awareness before going to Beijing to take the exam, and they are still important principles for life and work. The most dangerous enemies of success are pride and impatience."
   },
   {
@@ -195,7 +195,7 @@ const en = [
     "e": "This is the fundamental belief in the laws of history. No matter how many setbacks we face, the general direction of history is forward. If you maintain this belief, you will not be defeated by temporary difficulties."
   },
   {
-    "q": "Failure is the mother of success",
+    "q": "Failure is indeed the mother of success",
     "s": "\"Strategic Issues in China's Revolutionary War\" (December 1936)",
     "e": "Every failure contains the seeds of success. The key is being able to learn from your failures. The fear of failure itself is the greatest failure."
   },
@@ -206,7 +206,7 @@ const en = [
   },
   {
     "q": "A piece of white paper, no burden, easy to write the latest and most beautiful words, easy to draw the latest and most beautiful pictures",
-    "s": "\"Introducing a Cooperative\" (1958)",
+    "s": "\"Introducing a Co-operative\" (April 1958)",
     "e": "Being backward and blank is not terrible, but means that there is no historical baggage and that we can start from scratch and create something new and beautiful."
   },
   {
@@ -275,7 +275,7 @@ const en = [
     "e": "This article opposes treating unprincipled accommodation as solidarity. To be truly responsible is not to avoid conflicts, but to dare to point out problems and promote corrections for the common goal."
   },
   {
-    "q": "Victory rarely comes from quick thinking. Look at the long-term conditions first and then arrange the stages and rhythm.",
+    "q": "Victory rarely comes from a quick decisive battle; first see the long-term conditions clearly, then plan stages and pace",
     "s": "The theme is excerpted from \"On Protracted War\" (May 1938)",
     "e": "The core of the article is not just to have confidence in the prospects, but to judge the enemy and our forces, the international environment, political mobilization and strategic stages together to avoid blind pessimism or blind optimism."
   },
@@ -777,7 +777,7 @@ const en = [
   {
     "q": "Whether a large-scale campaign can be effective depends on whether it reaches the places with the deepest abuses.",
     "s": "The theme is excerpted from \"The Great Victory of the Three Movements\" (October 1951)",
-    "e": "The article summarizes the results of several campaigns and emphasizes the joint significance of anti-corruption, anti-waste and anti-bureaucracy."
+    "e": "The speech summarizes the achievements of the three major movements—Resisting U.S. Aggression and Aiding Korea, Land Reform, and Suppressing Counter-Revolutionaries—highlighting how broad mobilization consolidated the new state and laid foundations for reconstruction."
   },
   {
     "q": "Cleaning up old abuses does not just rely on investigating a few cases, but taking the opportunity to rebuild morals and order.",
@@ -906,7 +906,7 @@ const en = [
   },
   {
     "q": "Without correct political views, there is no soul.",
-    "s": "\"On Correcting Wrong Thoughts within the Party\" (December 1929)",
+    "s": "\"On the Correct Handling of Contradictions Among the People\" (February 1957)",
     "e": "No matter how capable the team is, if it does not have a correct political stance and direction, its actions will easily lose its soul and deviate from the goal."
   },
   {
@@ -921,7 +921,7 @@ const en = [
   },
   {
     "q": "Policies and strategies are the life of the party",
-    "s": "\"On Policy\" (December 1940)",
+    "s": "\"A Circular on the Situation\" (March 1948)",
     "e": "The implementation of the route depends on policies and strategies. Once the direction is misaligned, the overall work will lose its vitality."
   },
   {
@@ -931,12 +931,12 @@ const en = [
   },
   {
     "q": "Not only are we good at destroying an old world, we will also be good at building a new one",
-    "s": "Report of the Second Plenary Session of the Seventh Central Committee of the Communist Party of China (March 1949)",
+    "s": "\"Report to the Second Plenary Session of the Seventh Central Committee of the Communist Party of China\" (March 1949)",
     "e": "Revolution does not only overthrow the old system, but also has the ability to build a new order, a new country and a new social life."
   },
   {
-    "q": "Humility makes people progress, pride makes people fall behind",
-    "s": "\"Speech at the National Congress of the Communist Party of China\" (March 1955)",
+    "q": "Modesty helps one to go forward, whereas conceit makes one lag behind",
+    "s": "\"Opening Address at the Eighth National Congress of the Communist Party of China\" (September 1956)",
     "e": "The more humble you can be in the face of your achievements, the easier it will be to continue making progress; once you become complacent, you will often stagnate or even regress."
   },
   {
@@ -946,7 +946,7 @@ const en = [
   },
   {
     "q": "The most fearful thing in the world is the word \"seriousness\", and the Communist Party is the most serious about it.",
-    "s": "\"Speech at the Moscow Conference of Communist and Workers' Parties\" (November 1957)",
+    "s": "\"Talk at a Meeting with Chinese Students and Trainees in Moscow\" (November 1957)",
     "e": "The most fearful thing about doing things is superficiality and perfunctoryness. Only by being truly sincere and conscientious to the end can things stand and be accomplished."
   },
   {
@@ -956,17 +956,17 @@ const en = [
   },
   {
     "q": "Don’t fight an unprepared battle, don’t fight an uncertain battle",
-    "s": "\"Strategic Issues in China's Revolutionary War\" (December 1936)",
+    "s": "\"The Present Situation and Our Tasks\" (December 1947)",
     "e": "Hitting blindly will only pay a higher price. Truly effective action must be based on adequate preparation and assurance."
   },
   {
     "q": "Save yourself and destroy the enemies",
-    "s": "\"Strategic Issues in China's Revolutionary War\" (December 1936)",
+    "s": "\"On Protracted War\" (May 1938)",
     "e": "War guidance must first preserve the effective forces, and then seize the opportunity to annihilate the enemy. This is the basic principle for handling the relationship between offense and defense."
   },
   {
     "q": "The enemy of learning is your own satisfaction",
-    "s": "\"Transforming Our Learning\" (May 1941)",
+    "s": "\"The Role of the Chinese Communist Party in the National War\" (October 1938)",
     "e": "Learning is most easily interrupted by \"I already understand.\" Only by letting go of complacency can your knowledge and judgment continue to grow."
   },
   {
@@ -986,7 +986,7 @@ const en = [
   },
   {
     "q": "A person needs to have a little spirit",
-    "s": "\"Speech at the National Conference of the Communist Party of China\" (March 1955)",
+    "s": "\"Speech at the Second Plenary Session of the Eighth Central Committee of the Communist Party of China\" (November 1956)",
     "e": "Beyond material conditions, what people most cannot do without is a certain spiritual state. In good times or bad, as long as this spirit remains, things can still be carried forward."
   },
   {

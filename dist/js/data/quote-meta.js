@@ -4,7 +4,7 @@ const POEM_INDICES = new Set([
 
 const DIGEST_START = 47;
 const DIGEST_END = 179;
-const YEAR_PATTERN = /(19\d\d)/;
+const YEAR_PATTERN = /19\d\d/g;
 
 /**
  * Determine card tier, publication year, and formatted card number for a quote.
@@ -21,8 +21,8 @@ export function getQuoteMeta(index, sourceText = '') {
     tier = 'digest';
   }
 
-  const yearMatch = typeof sourceText === 'string' ? sourceText.match(YEAR_PATTERN) : null;
-  const year = yearMatch ? yearMatch[1] : '';
+  const yearMatches = typeof sourceText === 'string' ? sourceText.match(YEAR_PATTERN) : null;
+  const year = yearMatches ? yearMatches[yearMatches.length - 1] : '';
 
   return {
     index,
