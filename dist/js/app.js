@@ -1,3 +1,4 @@
+import { getQuoteMeta } from './data/quote-meta.js';
 import {
   ensureQuoteLocale,
   getQuoteByIndex,
@@ -13,31 +14,38 @@ import {
   saveLocale,
   translate,
 } from './i18n/index.js';
+import { createArchiveController } from './modules/archive.js';
+import { createCanvasFx } from './modules/canvas-fx.js';
+import {
+  buildCardElement,
+  buildStaticDeckMarkup,
+  fillPortraitSlots,
+  updateCardLocale,
+} from './modules/card-view.js';
+import { downloadQuotePoster } from './modules/poster.js';
+import {
+  isMuted,
+  playClick,
+  playFlip,
+  playLaunch,
+  playShuffle,
+  toggleMute,
+} from './modules/sound.js';
+import {
+  getCollectedSet,
+  getDailyQuoteIndex,
+  getHistory,
+  hasDrawnDailyToday,
+  markCollected,
+  markDailyDrawnToday,
+  pushHistory,
+} from './modules/storage.js';
 
-const PORTRAIT_SRC = 'bg.jpg';
-
-const SILHOUETTE_SVG = [
-  "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 140'>",
-  '<defs>',
-  "<linearGradient id='gold' x1='0' y1='0' x2='0' y2='1'>",
-  "<stop offset='0%' stop-color='#f8e7ae'/><stop offset='58%' stop-color='#d4a017'/><stop offset='100%' stop-color='#8f5b00'/>",
-  '</linearGradient>',
-  "<radialGradient id='bg' cx='50%' cy='35%' r='75%'>",
-  "<stop offset='0%' stop-color='#6b1b1b'/><stop offset='100%' stop-color='#260808'/>",
-  '</radialGradient>',
-  '</defs>',
-  "<rect width='120' height='140' rx='10' fill='url(#bg)'/>",
-  "<circle cx='60' cy='70' r='44' fill='#ffffff0e'/>",
-  "<g stroke='#f0d06033' stroke-width='2' stroke-linecap='round'>",
-  "<path d='M60 10v10'/><path d='M24 28l8 6'/><path d='M96 28l-8 6'/><path d='M18 64h10'/><path d='M102 64H92'/>",
-  '</g>',
-  "<path fill='url(#gold)' d='M60 18c16 0 30 10 35 24 4 1 8 5 8 11 0 5-2 9-6 11 1 3 2 7 2 10 0 9-4 18-11 25 14 6 24 17 28 33H4c4-16 14-27 28-33-7-7-11-16-11-25 0-3 1-7 2-10-4-2-6-6-6-11 0-6 4-10 8-11 5-14 19-24 35-24z'/>",
-  "<path fill='#8f5b00' opacity='.38' d='M28 44c10-9 21-13 32-13 12 0 23 4 32 13-8 3-19 5-32 5-13 0-24-2-32-5z'/>",
-  "<path fill='#fff2c4' opacity='.18' d='M44 58c4-8 11-12 20-12 7 0 14 2 19 7-6 2-12 3-19 3-8 0-15-1-20-3z'/>",
-  '</svg>',
-].join('');
-
-const SILHOUETTE_SRC = `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(SILHOUETTE_SVG)}`;
+const TIER_KEY_MAP = {
+  poem: 'tierPoem',
+  original: 'tierOriginal',
+  digest: 'tierDigest',
+};
 
 const ui = {};
 
@@ -45,20 +53,18 @@ let busy = false;
 let localeLoading = false;
 let currentLocale = detectLocale();
 let messages = null;
-let recentDraws = [];
-let activeQuoteIndex = null;
 let allQuoteIndices = [];
+let recentDraws = getHistory();
+let collectedSet = getCollectedSet();
+let currentMode = 'idle'; // 'idle' | 'single' | 'five' | 'daily'
+let currentCards = []; // Array<{ index: number, el: HTMLElement }>
+let activeModalIndex = null;
+let modalNavList = [];
 let localeRequestToken = 0;
-let cachedViewport = { width: 0, height: 0 };
-
-const CARD_DIMENSIONS = {
-  default: { width: 280, height: 400 },
-  balanced: { width: 300, height: 430 },
-  spacious: { width: 320, height: 460 },
-};
-
-const BALANCED_CARD_LOCALES = new Set(['ja', 'ko']);
-const SPACIOUS_CARD_LOCALES = new Set(['en', 'fr', 'de']);
+let toastTimer = 0;
+let fxEngine = null;
+let archiveCtrl = null;
+const activeTimers = new Set();
 
 function t(key, params) {
   return messages ? translate(messages, key, params) : key;
@@ -73,57 +79,82 @@ function escapeHtml(value) {
     .replace(/'/g, '&#39;');
 }
 
+function scheduleTimeout(fn, delay) {
+  const id = setTimeout(() => {
+    activeTimers.delete(id);
+    fn();
+  }, delay);
+  activeTimers.add(id);
+  return id;
+}
+
+function clearDrawTimers() {
+  activeTimers.forEach((id) => clearTimeout(id));
+  activeTimers.clear();
+}
+
 function cacheUi() {
-  ui.heroTitle = document.getElementById('heroTitle');
-  ui.heroSubtitle = document.getElementById('heroSubtitle');
+  ui.bgCanvas = document.getElementById('bgCanvas');
+  ui.fxCanvas = document.getElementById('fxCanvas');
+  ui.archiveBtn = document.getElementById('archiveBtn');
+  ui.archiveBtnLabel = document.getElementById('archiveBtnLabel');
+  ui.archiveCountPill = document.getElementById('archiveCountPill');
+  ui.soundBtn = document.getElementById('soundBtn');
+  ui.soundIcon = document.getElementById('soundIcon');
+  ui.soundLabel = document.getElementById('soundLabel');
   ui.languageLabel = document.getElementById('languageLabel');
   ui.langSelect = document.getElementById('langSelect');
-  ui.drawAgainBtn = document.getElementById('drawAgainBtn');
-  ui.mainBtn = document.getElementById('mainBtn');
-  ui.drawFiveBtn = document.getElementById('drawFiveBtn');
+  ui.heroTitle = document.getElementById('heroTitle');
+  ui.heroSubtitle = document.getElementById('heroSubtitle');
+  ui.stage = document.getElementById('stage');
   ui.deck = document.getElementById('deck');
-  ui.drawnCards = document.getElementById('drawnCards');
+  ui.drawnStage = document.getElementById('drawnStage');
+  ui.drawFiveBtn = document.getElementById('drawFiveBtn');
+  ui.mainBtn = document.getElementById('mainBtn');
+  ui.dailyBtn = document.getElementById('dailyBtn');
+  ui.resetBtn = document.getElementById('resetBtn');
   ui.history = document.getElementById('history');
   ui.quoteCount = document.getElementById('quoteCount');
+  ui.keyboardHint = document.getElementById('keyboardHint');
+
   ui.explainOverlay = document.getElementById('explainOverlay');
   ui.explainBox = document.getElementById('explainBox');
+  ui.closeExplainBtn = document.getElementById('closeExplainBtn');
+  ui.explainTier = document.getElementById('explainTier');
+  ui.explainNo = document.getElementById('explainNo');
+  ui.explainYear = document.getElementById('explainYear');
   ui.explainTitle = document.getElementById('explainTitle');
   ui.explainQuote = document.getElementById('explainQuote');
+  ui.explainSource = document.getElementById('explainSource');
   ui.explainText = document.getElementById('explainText');
-  ui.closeBtn = document.getElementById('closeExplainBtn');
-  ui.bgCanvas = document.getElementById('bgCanvas');
+  ui.copyQuoteBtn = document.getElementById('copyQuoteBtn');
+  ui.savePosterBtn = document.getElementById('savePosterBtn');
+  ui.explainNav = document.getElementById('explainNav');
+  ui.prevCardBtn = document.getElementById('prevCardBtn');
+  ui.nextCardBtn = document.getElementById('nextCardBtn');
+
+  ui.archiveOverlay = document.getElementById('archiveOverlay');
+  ui.closeArchiveBtn = document.getElementById('closeArchiveBtn');
+  ui.archiveTitle = document.getElementById('archiveTitle');
+  ui.archiveProgressText = document.getElementById('archiveProgressText');
+  ui.archiveProgressFill = document.getElementById('archiveProgressFill');
+  ui.archiveTabs = document.getElementById('archiveTabs');
+  ui.archiveSearch = document.getElementById('archiveSearch');
+  ui.archiveGrid = document.getElementById('archiveGrid');
+  ui.archiveEmpty = document.getElementById('archiveEmpty');
+  ui.archiveEmptyText = document.getElementById('archiveEmptyText');
+  ui.archiveClearBtn = document.getElementById('archiveClearBtn');
+
+  ui.toast = document.getElementById('toast');
 }
 
-function buildSilhouetteImage() {
-  const img = document.createElement('img');
-  img.src = SILHOUETTE_SRC;
-  img.alt = t('silhouetteAlt');
-  img.draggable = false;
-  img.dataset.fallback = 'true';
-  return img;
-}
-
-function fillPortraitSlots(root = document) {
-  root.querySelectorAll('.p').forEach((slot) => {
-    const currentImage = slot.querySelector('img');
-    if (currentImage) {
-      currentImage.alt = currentImage.dataset.fallback === 'true' ? t('silhouetteAlt') : t('portraitAlt');
-      return;
-    }
-
-    const img = document.createElement('img');
-    img.src = PORTRAIT_SRC;
-    img.alt = t('portraitAlt');
-    img.draggable = false;
-    img.addEventListener(
-      'error',
-      () => {
-        slot.replaceChildren(buildSilhouetteImage());
-      },
-      { once: true }
-    );
-    slot.replaceChildren(img);
-  });
+function showToast(message) {
+  ui.toast.textContent = message;
+  ui.toast.classList.add('is-visible');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
+    ui.toast.classList.remove('is-visible');
+  }, 2200);
 }
 
 function renderLanguageOptions() {
@@ -133,75 +164,469 @@ function renderLanguageOptions() {
     .join('');
 }
 
+function applyCardDimensions() {
+  let width = 288;
+  let height = 420;
+  if (['en', 'fr', 'de'].includes(currentLocale)) {
+    width = 316;
+    height = 456;
+  } else if (['ja', 'ko'].includes(currentLocale)) {
+    width = 302;
+    height = 436;
+  }
+  document.documentElement.style.setProperty('--card-w', `${width}px`);
+  document.documentElement.style.setProperty('--card-h', `${height}px`);
+}
+
 function syncActionState() {
   const disabled = busy || localeLoading;
+  ui.mainBtn.disabled = disabled;
+  ui.drawFiveBtn.disabled = disabled;
+  ui.dailyBtn.disabled = disabled;
+  ui.resetBtn.disabled = disabled;
+  ui.langSelect.disabled = localeLoading;
+  ui.resetBtn.hidden = currentCards.length === 0;
+  ui.dailyBtn.classList.toggle('is-done', hasDrawnDailyToday());
+  ui.mainBtn.textContent = currentCards.length > 0 ? t('drawAgain') : t('drawOne');
+}
 
-  if (ui.mainBtn) {
-    ui.mainBtn.disabled = disabled;
-  }
-  if (ui.drawAgainBtn) {
-    ui.drawAgainBtn.disabled = disabled;
-  }
-  if (ui.drawFiveBtn) {
-    ui.drawFiveBtn.disabled = disabled;
-  }
-  if (ui.langSelect) {
-    ui.langSelect.disabled = localeLoading;
+function syncSoundUi() {
+  const muted = isMuted();
+  ui.soundBtn.setAttribute('aria-pressed', String(!muted));
+  ui.soundBtn.classList.toggle('is-muted', muted);
+  ui.soundIcon.textContent = muted ? '✕' : '♪';
+  ui.soundLabel.textContent = muted ? t('soundOff') : t('soundOn');
+}
+
+function syncCollectionPill() {
+  const total = getQuoteCount();
+  ui.archiveCountPill.textContent = `${collectedSet.size} / ${total}`;
+  if (archiveCtrl) {
+    archiveCtrl.refresh();
   }
 }
 
-function applyCardDimensions() {
-  let dimensions = CARD_DIMENSIONS.default;
-
-  if (SPACIOUS_CARD_LOCALES.has(currentLocale)) {
-    dimensions = CARD_DIMENSIONS.spacious;
-  } else if (BALANCED_CARD_LOCALES.has(currentLocale)) {
-    dimensions = CARD_DIMENSIONS.balanced;
-  }
-
-  document.documentElement.style.setProperty('--card-w', `${dimensions.width}px`);
-  document.documentElement.style.setProperty('--card-h', `${dimensions.height}px`);
+function renderDeck() {
+  ui.deck.innerHTML = buildStaticDeckMarkup(t);
+  ui.deck.setAttribute('aria-label', t('drawOne'));
+  fillPortraitSlots(ui.deck, t);
 }
 
-function updateStaticDeckText(root = document) {
-  root.querySelectorAll('[data-role="deck-name"]').forEach((element) => {
-    element.textContent = t('deckName');
+function updateHistoryUi() {
+  const items = recentDraws.slice(-8).reverse();
+  ui.history.setAttribute('aria-label', t('historyLabel'));
+  ui.history.innerHTML = items
+    .map((index) => {
+      const quoteData = getQuoteByIndex(currentLocale, index);
+      if (!quoteData) return '';
+      const meta = getQuoteMeta(index, quoteData.s);
+      const summary = getQuoteSummary(currentLocale, index);
+      return `<button type="button" class="chip" data-history-index="${index}" title="${escapeHtml(
+        quoteData.q
+      )}" aria-label="${escapeHtml(t('historyItemLabel', { quote: quoteData.q }))}">
+        <span class="chip-dot" data-tier="${meta.tier}" aria-hidden="true"></span>
+        <span class="chip-text">${escapeHtml(summary)}</span>
+      </button>`;
+    })
+    .join('');
+}
+
+function getStageCenter() {
+  const rect = ui.stage.getBoundingClientRect();
+  return {
+    x: rect.left + rect.width / 2,
+    y: rect.top + rect.height / 2,
+  };
+}
+
+function getElementCenter(el) {
+  const rect = el.getBoundingClientRect();
+  return {
+    x: rect.left + rect.width / 2,
+    y: rect.top + rect.height / 2,
+  };
+}
+
+function computeFanSlots(count) {
+  const stageWidth = ui.stage.clientWidth || window.innerWidth;
+  const mobile = window.innerWidth < 680;
+
+  ui.drawnStage.classList.toggle('is-multi', count > 1);
+  if (count <= 1 || mobile) {
+    return Array.from({ length: count }, (_, idx) => ({
+      x: 0,
+      y: 0,
+      rot: 0,
+      scale: 1,
+      z: 22 + idx,
+    }));
+  }
+
+  const baseW = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--card-w')) || 288;
+  const maxSpan = Math.max(320, stageWidth - 64);
+  const spread = Math.min(baseW * 0.56, (maxSpan - baseW * 0.85) / (count - 1));
+  const scale = Math.min(0.88, Math.max(0.68, (maxSpan / (baseW + spread * (count - 1))) * 0.94));
+  const middle = (count - 1) / 2;
+
+  return Array.from({ length: count }, (_, idx) => {
+    const offset = idx - middle;
+    const depth = Math.abs(offset);
+    return {
+      x: Math.round(offset * spread),
+      y: Math.round(depth * depth * 7 - 12),
+      rot: Number((offset * 4.2).toFixed(2)),
+      scale: Number(scale.toFixed(3)),
+      z: 26 - Math.round(depth * 2),
+    };
   });
-  root.querySelectorAll('[data-role="deck-series"]').forEach((element) => {
-    element.textContent = `— ${t('deckSeries')} —`;
+}
+
+function applyFanGeometry(slot, geom) {
+  slot.style.setProperty('--fan-x', `${geom.x}px`);
+  slot.style.setProperty('--fan-y', `${geom.y}px`);
+  slot.style.setProperty('--fan-rot', `${geom.rot}deg`);
+  slot.style.setProperty('--fan-scale', String(geom.scale));
+  slot.style.setProperty('--fan-z', String(geom.z));
+}
+
+function refreshMultiCardLayout() {
+  if (currentMode !== 'five' && currentCards.length <= 1) {
+    ui.drawnStage.classList.remove('is-multi');
+    return;
+  }
+  const geoms = computeFanSlots(Math.max(currentCards.length, currentMode === 'five' ? 5 : 1));
+  currentCards.forEach((item, idx) => {
+    applyFanGeometry(item.el, geoms[idx]);
   });
 }
 
-function updateDrawnCardsText() {
-  ui.drawnCards.querySelectorAll('.dc').forEach((card) => {
-    const index = Number(card.dataset.quoteIndex);
-    const quoteData = getQuoteByIndex(currentLocale, index);
-    const quoteText = card.querySelector('.qt');
-    const source = card.querySelector('.qs');
-    const tapHint = card.querySelector('.tap');
+function attachMultiCardHover(slot) {
+  const enter = () => {
+    if (currentCards.length <= 1) return;
+    slot.classList.add('is-focused');
+    ui.drawnStage.classList.add('has-hover');
+  };
+  const leave = () => {
+    slot.classList.remove('is-focused');
+    ui.drawnStage.classList.remove('has-hover');
+  };
+  slot.addEventListener('mouseenter', enter);
+  slot.addEventListener('mouseleave', leave);
+  slot.addEventListener('focus', enter);
+  slot.addEventListener('blur', leave);
+}
 
-    card.lang = messages.htmlLang || currentLocale;
-    card.setAttribute('aria-label', t('cardAriaLabel', { quote: quoteData?.q || '' }));
-    if (quoteText && quoteData) {
-      quoteText.textContent = quoteData.q;
+function clearStageCards() {
+  ui.drawnStage.classList.remove('has-hover', 'is-multi');
+  const existing = [...currentCards];
+  currentCards = [];
+  existing.forEach(({ el }) => {
+    el.classList.add('is-leaving');
+    if (typeof el._cleanupTilt === 'function') {
+      el._cleanupTilt();
     }
-    if (source && quoteData) {
-      source.textContent = `${t('sourceLabel')}: ${quoteData.s}`;
-    }
-    if (tapHint) {
-      tapHint.textContent = t('tapHint');
-    }
+    setTimeout(() => el.remove(), 420);
   });
-
-  updateStaticDeckText(ui.drawnCards);
 }
 
-function updateQuoteCount() {
-  ui.quoteCount.textContent = t('quoteCount', { count: getQuoteCount() });
+function pickRandomIndices(count) {
+  const recentSet = new Set(recentDraws.slice(-10));
+  let pool = allQuoteIndices.filter((idx) => !recentSet.has(idx));
+  if (pool.length < count) {
+    pool = [...allQuoteIndices];
+  }
+
+  const picked = [];
+  const used = new Set();
+  while (picked.length < count && used.size < pool.length) {
+    const candidate = pool[Math.floor(Math.random() * pool.length)];
+    if (!used.has(candidate)) {
+      used.add(candidate);
+      picked.push(candidate);
+    }
+  }
+  return picked;
 }
 
-function getExplanationText(quoteData) {
-  return quoteData.e || t('defaultExplanation');
+function recordDraw(index) {
+  const isNew = markCollected(index);
+  if (isNew) {
+    collectedSet.add(index);
+  }
+  recentDraws = pushHistory(index);
+  return isNew;
+}
+
+function drawSingle({ forcedIndex = null, isDaily = false } = {}) {
+  if (busy || localeLoading || allQuoteIndices.length === 0) return;
+
+  clearDrawTimers();
+  busy = true;
+  currentMode = isDaily ? 'daily' : 'single';
+  syncActionState();
+
+  const index = forcedIndex !== null ? forcedIndex : pickRandomIndices(1)[0];
+  const quoteData = getQuoteByIndex(currentLocale, index);
+  const meta = getQuoteMeta(index, quoteData.s);
+  const isNew = recordDraw(index);
+  if (isDaily) {
+    markDailyDrawnToday();
+  }
+
+  updateHistoryUi();
+  syncCollectionPill();
+
+  clearStageCards();
+  ui.deck.classList.remove('is-receded');
+  ui.deck.classList.add('is-charging');
+
+  const stageCenter = getStageCenter();
+  playShuffle();
+  if (fxEngine) {
+    fxEngine.triggerCharge(stageCenter.x, stageCenter.y);
+  }
+
+  scheduleTimeout(() => {
+    ui.deck.classList.remove('is-charging');
+    ui.deck.classList.add('is-receded');
+
+    const slot = buildCardElement({
+      quoteData,
+      meta,
+      isNew,
+      isDaily,
+      t,
+      htmlLang: messages.htmlLang || currentLocale,
+      onSelect: (selectedIdx) => openExplainModal(selectedIdx, [selectedIdx]),
+    });
+
+    applyFanGeometry(slot, { x: 0, y: 0, rot: 0, scale: 1, z: 24 });
+    ui.drawnStage.appendChild(slot);
+    currentCards = [{ index, el: slot }];
+
+    playLaunch();
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        slot.classList.add('is-entered');
+      });
+    });
+
+    scheduleTimeout(() => {
+      slot.classList.add('is-flipped');
+      playFlip(meta.tier);
+      if (fxEngine) {
+        const cardPos = getElementCenter(slot);
+        fxEngine.triggerRevealBurst(cardPos.x, cardPos.y, meta.tier, 1);
+      }
+    }, 460);
+
+    scheduleTimeout(() => {
+      busy = false;
+      syncActionState();
+    }, 1050);
+  }, 200);
+}
+
+function drawFive() {
+  if (busy || localeLoading || allQuoteIndices.length === 0) return;
+
+  clearDrawTimers();
+  busy = true;
+  currentMode = 'five';
+  syncActionState();
+
+  const indices = pickRandomIndices(5);
+  const cardMetaFlags = indices.map((idx) => ({
+    index: idx,
+    isNew: recordDraw(idx),
+  }));
+
+  updateHistoryUi();
+  syncCollectionPill();
+
+  clearStageCards();
+  ui.deck.classList.remove('is-receded');
+  ui.deck.classList.add('is-charging');
+
+  const stageCenter = getStageCenter();
+  playShuffle();
+  if (fxEngine) {
+    fxEngine.triggerCharge(stageCenter.x, stageCenter.y);
+  }
+
+  scheduleTimeout(() => {
+    ui.deck.classList.remove('is-charging');
+    ui.deck.classList.add('is-receded');
+
+    const geoms = computeFanSlots(indices.length);
+
+    cardMetaFlags.forEach(({ index, isNew }, cardPosIndex) => {
+      scheduleTimeout(() => {
+        const quoteData = getQuoteByIndex(currentLocale, index);
+        const meta = getQuoteMeta(index, quoteData.s);
+        const slot = buildCardElement({
+          quoteData,
+          meta,
+          isNew,
+          isDaily: false,
+          t,
+          htmlLang: messages.htmlLang || currentLocale,
+          onSelect: (selectedIdx) => openExplainModal(selectedIdx, indices),
+        });
+
+        applyFanGeometry(slot, geoms[cardPosIndex]);
+        attachMultiCardHover(slot);
+        ui.drawnStage.appendChild(slot);
+        currentCards.push({ index, el: slot });
+
+        playLaunch();
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            slot.classList.add('is-entered');
+            if (window.innerWidth < 680 && cardPosIndex === 0) {
+              ui.drawnStage.scrollTo({ left: 0, behavior: 'smooth' });
+            }
+          });
+        });
+
+        scheduleTimeout(() => {
+          slot.classList.add('is-flipped');
+          playFlip(meta.tier);
+          if (fxEngine) {
+            const center = getElementCenter(slot);
+            fxEngine.triggerRevealBurst(center.x, center.y, meta.tier, 0.72);
+          }
+        }, 420);
+      }, cardPosIndex * 140);
+    });
+
+    scheduleTimeout(() => {
+      busy = false;
+      syncActionState();
+    }, 1550);
+  }, 200);
+}
+
+function drawDaily() {
+  const index = getDailyQuoteIndex(getQuoteCount());
+  drawSingle({ forcedIndex: index, isDaily: true });
+}
+
+function resetToDeck() {
+  if (busy) return;
+  playClick();
+  clearDrawTimers();
+  clearStageCards();
+  currentMode = 'idle';
+  ui.deck.classList.remove('is-receded', 'is-charging');
+  syncActionState();
+}
+
+function renderExplainModal(index) {
+  const quoteData = getQuoteByIndex(currentLocale, index);
+  if (!quoteData) return;
+
+  const meta = getQuoteMeta(index, quoteData.s);
+  activeModalIndex = index;
+
+  ui.explainTier.textContent = t(TIER_KEY_MAP[meta.tier] || 'tierOriginal');
+  ui.explainNo.textContent = meta.cardNo;
+  ui.explainYear.textContent = meta.year ? `· ${meta.year}` : '';
+  ui.explainTitle.textContent = t('explainTitle');
+  ui.explainQuote.textContent = quoteData.q;
+  ui.explainSource.textContent = `${t('sourceLabel')}: ${quoteData.s}`;
+  ui.explainText.textContent = quoteData.e || t('defaultExplanation');
+  ui.copyQuoteBtn.textContent = t('copyQuote');
+  ui.savePosterBtn.textContent = t('savePoster');
+  ui.prevCardBtn.textContent = t('prevCard');
+  ui.nextCardBtn.textContent = t('nextCard');
+  ui.closeExplainBtn.setAttribute('aria-label', t('closeLabel'));
+
+  const showNav = modalNavList.length > 1;
+  ui.explainNav.hidden = !showNav;
+  if (showNav) {
+    const pos = modalNavList.indexOf(index);
+    ui.prevCardBtn.disabled = pos <= 0;
+    ui.nextCardBtn.disabled = pos === -1 || pos >= modalNavList.length - 1;
+  }
+}
+
+function openExplainModal(index, navList = [index]) {
+  playClick();
+  modalNavList = Array.isArray(navList) && navList.length ? navList : [index];
+  renderExplainModal(index);
+  ui.explainOverlay.classList.add('is-active');
+  ui.explainOverlay.setAttribute('aria-hidden', 'false');
+}
+
+function closeExplainModal() {
+  ui.explainOverlay.classList.remove('is-active');
+  ui.explainOverlay.setAttribute('aria-hidden', 'true');
+  activeModalIndex = null;
+}
+
+function stepExplainModal(delta) {
+  if (activeModalIndex === null || modalNavList.length <= 1) return;
+  const pos = modalNavList.indexOf(activeModalIndex);
+  const nextPos = pos + delta;
+  if (nextPos >= 0 && nextPos < modalNavList.length) {
+    playClick();
+    renderExplainModal(modalNavList[nextPos]);
+  }
+}
+
+async function copyActiveQuote() {
+  if (activeModalIndex === null) return;
+  const quoteData = getQuoteByIndex(currentLocale, activeModalIndex);
+  if (!quoteData) return;
+
+  const text = `“${quoteData.q}”\n—— ${quoteData.s}`;
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(text);
+    } else {
+      const area = document.createElement('textarea');
+      area.value = text;
+      area.style.position = 'fixed';
+      area.style.opacity = '0';
+      document.body.appendChild(area);
+      area.select();
+      document.execCommand('copy');
+      area.remove();
+    }
+    playClick();
+    showToast(t('copied'));
+  } catch {
+    showToast(t('copied'));
+  }
+}
+
+async function exportActivePoster() {
+  if (activeModalIndex === null) return;
+  const quoteData = getQuoteByIndex(currentLocale, activeModalIndex);
+  if (!quoteData) return;
+
+  const meta = getQuoteMeta(activeModalIndex, quoteData.s);
+  ui.savePosterBtn.disabled = true;
+  ui.savePosterBtn.textContent = t('savingPoster');
+
+  try {
+    await downloadQuotePoster({
+      quoteData,
+      meta,
+      tierLabel: t(TIER_KEY_MAP[meta.tier] || 'tierOriginal'),
+      sourceText: `${t('sourceLabel')}: ${quoteData.s}`,
+      sealText: t('sealText'),
+      watermarkText: t('posterWatermark'),
+    });
+    playClick();
+    showToast(t('posterSaved'));
+  } catch (error) {
+    console.error('Failed to export poster.', error);
+  } finally {
+    ui.savePosterBtn.disabled = false;
+    ui.savePosterBtn.textContent = t('savePoster');
+  }
 }
 
 async function applyLocale(nextLocale, { persist = false } = {}) {
@@ -223,7 +648,7 @@ async function applyLocale(nextLocale, { persist = false } = {}) {
 
     currentLocale = normalizedLocale;
     messages = getMessages(currentLocale);
-    allQuoteIndices = Array.from({ length: getQuoteCount() }, (_, index) => index);
+    allQuoteIndices = Array.from({ length: getQuoteCount() }, (_, idx) => idx);
 
     document.documentElement.lang = messages.htmlLang || currentLocale;
     applyCardDimensions();
@@ -231,32 +656,30 @@ async function applyLocale(nextLocale, { persist = false } = {}) {
     ui.heroTitle.textContent = t('heroTitle');
     ui.heroSubtitle.textContent = t('heroSubtitle');
     ui.languageLabel.textContent = t('languageLabel');
-    if (ui.drawAgainBtn) {
-      ui.drawAgainBtn.textContent = t('drawAgain');
-    }
-    ui.mainBtn.textContent = t('drawOne');
-    if (ui.drawFiveBtn) {
-      ui.drawFiveBtn.textContent = t('drawFive');
-    }
-    ui.explainTitle.textContent = t('explainTitle');
-    ui.closeBtn.title = t('closeLabel');
-    ui.closeBtn.setAttribute('aria-label', t('closeLabel'));
+    ui.archiveBtnLabel.textContent = t('archiveBtn');
+    ui.drawFiveBtn.textContent = t('drawFive');
+    ui.dailyBtn.textContent = t('dailyDraw');
+    ui.resetBtn.textContent = t('returnToDeck');
+    ui.keyboardHint.textContent = t('keyboardHint');
+    ui.quoteCount.textContent = t('quoteCount', { count: getQuoteCount() });
     ui.langSelect.value = messages.code;
     ui.langSelect.setAttribute('aria-label', t('languageLabel'));
-    ui.history.setAttribute('aria-label', t('historyLabel'));
 
-    updateStaticDeckText();
-    updateDrawnCardsText();
-    fillPortraitSlots();
-    updateQuoteCount();
-    updateHistory();
+    renderDeck();
+    syncSoundUi();
+    syncCollectionPill();
+    updateHistoryUi();
 
-    if (activeQuoteIndex !== null) {
-      const activeQuote = getQuoteByIndex(currentLocale, activeQuoteIndex);
-      if (activeQuote) {
-        ui.explainQuote.textContent = activeQuote.q;
-        ui.explainText.textContent = getExplanationText(activeQuote);
-      }
+    currentCards.forEach(({ index, el }) => {
+      const quoteData = getQuoteByIndex(currentLocale, index);
+      if (!quoteData) return;
+      const meta = getQuoteMeta(index, quoteData.s);
+      updateCardLocale(el, quoteData, meta, t, messages.htmlLang || currentLocale);
+    });
+    refreshMultiCardLayout();
+
+    if (activeModalIndex !== null) {
+      renderExplainModal(activeModalIndex);
     }
 
     if (persist) {
@@ -270,438 +693,131 @@ async function applyLocale(nextLocale, { persist = false } = {}) {
   }
 }
 
-function pickOne() {
-  const recentSet = new Set(recentDraws.slice(-10));
-  const candidates = allQuoteIndices.filter((index) => !recentSet.has(index));
-  const pool = candidates.length ? candidates : allQuoteIndices;
-  const pickedIndex = pool[Math.floor(Math.random() * pool.length)];
-  recentDraws.push(pickedIndex);
-  if (recentDraws.length > 50) {
-    recentDraws.shift();
-  }
-  updateHistory();
-  return pickedIndex;
-}
-
-function updateHistory() {
-  const items = recentDraws.slice(-8);
-  ui.history.innerHTML = items
-    .map((index) => {
-      const quoteData = getQuoteByIndex(currentLocale, index);
-      const fullQuote = quoteData?.q || '';
-      return `<span class="chip" title="${escapeHtml(fullQuote)}" aria-label="${escapeHtml(
-        t('historyItemLabel', { quote: fullQuote })
-      )}">${escapeHtml(getQuoteSummary(currentLocale, index))}</span>`;
-    })
-    .join('');
-}
-
-function buildCard(quoteData, index) {
-  const el = document.createElement('div');
-  el.className = 'dc';
-  el.tabIndex = 0;
-  el.lang = messages.htmlLang || currentLocale;
-  el.dataset.quoteIndex = String(index);
-  el.setAttribute('role', 'button');
-  el.setAttribute('aria-label', t('cardAriaLabel', { quote: quoteData.q }));
-  el.innerHTML = `
-    <div class="ci">
-      <div class="dc-face dc-back">
-        <span class="s">★ ★ ★ ★ ★</span>
-        <div class="p"><span class="pf">✦</span></div>
-        <span class="n" data-role="deck-name"></span>
-        <span class="t" data-role="deck-series"></span>
-      </div>
-      <div class="dc-face dc-front">
-        <div class="ql">❝</div>
-        <div class="qt">${escapeHtml(quoteData.q)}</div>
-        <div class="qr">❞</div>
-        <div class="qs">${escapeHtml(`${t('sourceLabel')}: ${quoteData.s}`)}</div>
-        <div class="tap">${escapeHtml(t('tapHint'))}</div>
-      </div>
-    </div>`;
-  updateStaticDeckText(el);
-  fillPortraitSlots(el);
-  el.addEventListener('click', () => showExplainByIndex(index));
-  el.addEventListener('keydown', (event) => {
+function wireUi() {
+  ui.deck.addEventListener('click', () => drawSingle());
+  ui.deck.addEventListener('keydown', (event) => {
     if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault();
-      showExplainByIndex(index);
+      drawSingle();
     }
   });
-  return el;
-}
 
-function showExplainByIndex(index) {
-  const quoteData = getQuoteByIndex(currentLocale, index);
-  if (!quoteData) {
-    return;
-  }
+  ui.mainBtn.addEventListener('click', () => drawSingle());
+  ui.drawFiveBtn.addEventListener('click', drawFive);
+  ui.dailyBtn.addEventListener('click', drawDaily);
+  ui.resetBtn.addEventListener('click', resetToDeck);
 
-  activeQuoteIndex = index;
-  ui.explainQuote.textContent = quoteData.q;
-  ui.explainText.textContent = getExplanationText(quoteData);
-  ui.explainOverlay.classList.add('active');
-  ui.explainOverlay.setAttribute('aria-hidden', 'false');
-}
-
-function closeExplain(event) {
-  if (event && event.target !== event.currentTarget) {
-    return;
-  }
-  ui.explainOverlay.classList.remove('active');
-  ui.explainOverlay.setAttribute('aria-hidden', 'true');
-  activeQuoteIndex = null;
-}
-
-function captureViewport() {
-  cachedViewport.width = document.documentElement.clientWidth || window.innerWidth;
-  cachedViewport.height = document.documentElement.clientHeight || window.innerHeight;
-}
-
-function singleDrawLayout(actionRect) {
-  const cardHeight = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--card-h')) || 400;
-  const vw = cachedViewport.width;
-  const vh = cachedViewport.height;
-  const compact = vw < 700;
-  const safeBottom = actionRect ? actionRect.top - (compact ? 30 : 38) : vh - 24;
-  const minCenterY = cardHeight / 2 + (compact ? 26 : 34);
-  const preferredCenterY = vh * (compact ? 0.43 : 0.45);
-  const centerY = Math.max(minCenterY, Math.min(preferredCenterY, safeBottom - cardHeight / 2));
-
-  return {
-    x: vw / 2,
-    y: centerY,
-  };
-}
-
-function multiDrawLayout(count, deckRect, actionRect) {
-  const vw = cachedViewport.width;
-  const vh = cachedViewport.height;
-  const baseWidth = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--card-w')) || 280;
-  const baseHeight = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--card-h')) || 400;
-  const ratio = baseWidth / baseHeight;
-  const compact = vw < 700;
-  const sidePadding = compact ? 16 : 28;
-  const spreadFactor = compact ? 0.28 : 0.42;
-  const maxWidth = vw - sidePadding * 2;
-  const cardWidth = Math.min(baseWidth, maxWidth / (1 + spreadFactor * (count - 1)));
-  const cardHeight = cardWidth / ratio;
-  const step = cardWidth * spreadFactor;
-  const centerX = vw / 2;
-  const preferredCenterY = deckRect ? deckRect.top + deckRect.height * (compact ? 0.28 : 0.3) : vh * 0.32;
-  const safeBottom = actionRect ? actionRect.top - 18 : vh - 24;
-  const edgeDrop = Math.ceil(cardHeight * (compact ? 0.02 : 0.03));
-  const centerY = Math.max(cardHeight / 2 + 22, Math.min(preferredCenterY, safeBottom - cardHeight / 2 - edgeDrop));
-  const positions = [];
-  const middle = (count - 1) / 2;
-
-  for (let index = 0; index < count; index += 1) {
-    const offset = index - middle;
-    const depth = Math.abs(offset);
-    positions.push({
-      x: centerX + offset * step,
-      y: centerY + depth * edgeDrop,
-      rot: offset * (compact ? 3.5 : 4.5),
-      w: cardWidth,
-      h: cardHeight,
-      z: 20 - depth * 2 + (offset === 0 ? 1 : 0),
-      focusLift: compact ? 18 : 22,
-    });
-  }
-
-  return positions;
-}
-
-function fanTransform(state, focused = false) {
-  const lift = focused ? state.focusLift : 0;
-  const rotation = focused ? state.rot * 0.3 : state.rot;
-  return `translate(-50%, calc(-50% - ${lift}px)) rotate(${rotation}deg)`;
-}
-
-function attachFanCardInteraction(card, state) {
-  const apply = (focused) => {
-    card.style.zIndex = String(focused ? 60 : state.z);
-    card.style.transform = fanTransform(state, focused);
-  };
-
-  card.addEventListener('mouseenter', () => apply(true));
-  card.addEventListener('mouseleave', () => apply(false));
-  card.addEventListener('focus', () => apply(true));
-  card.addEventListener('blur', () => apply(false));
-}
-
-function commitAnimatedLayout(element, applyFinalState) {
-  void element.offsetWidth;
-  requestAnimationFrame(() => {
-    requestAnimationFrame(applyFinalState);
-  });
-}
-
-function repositionDrawnCards() {
-  const deckRect = ui.deck.getBoundingClientRect();
-  const centerX = deckRect.left + deckRect.width / 2;
-  const centerY = deckRect.top + deckRect.height / 2;
-  ui.drawnCards.querySelectorAll('.dc').forEach((card) => {
-    if (card.classList.contains('visible')) {
-      card.style.left = `${centerX}px`;
-      card.style.top = `${centerY}px`;
-    }
-  });
-}
-
-function onScrollOrResize() {
-  if (ui.drawnCards.querySelectorAll('.dc.visible').length > 0) {
-    repositionDrawnCards();
-  }
-}
-
-function drawOne() {
-  if (busy || localeLoading) {
-    return;
-  }
-
-  busy = true;
-  syncActionState();
-  captureViewport();
-  const deckRect = ui.deck.getBoundingClientRect();
-  const actionRect = ui.mainBtn.getBoundingClientRect();
-  const index = pickOne();
-  const quote = getQuoteByIndex(currentLocale, index);
-  const layout = singleDrawLayout(actionRect);
-
-  ui.drawnCards.querySelectorAll('.dc').forEach((card) => {
-    card.style.transition = 'all .4s ease-in';
-    card.style.opacity = '0';
-    card.style.transform = 'scale(0.8)';
-    setTimeout(() => card.remove(), 400);
+  ui.soundBtn.addEventListener('click', () => {
+    toggleMute();
+    syncSoundUi();
   });
 
-  const card = buildCard(quote, index);
-  card.style.transition = 'none';
-  card.style.left = `${deckRect.left + deckRect.width / 2}px`;
-  card.style.top = `${deckRect.top + deckRect.height / 2}px`;
-  card.style.transform = 'translate(-50%,-50%) scale(0.5)';
-  ui.drawnCards.appendChild(card);
-
-  ui.deck.style.transition = 'opacity .4s';
-  ui.deck.style.opacity = '0';
-  spawnFromDeck(deckRect);
-
-  commitAnimatedLayout(card, () => {
-    card.classList.add('visible');
-    card.style.transition = 'all .5s cubic-bezier(.25,.46,.45,.94)';
-    card.style.left = `${layout.x}px`;
-    card.style.top = `${layout.y}px`;
-    card.style.transform = 'translate(-50%,-50%) scale(1)';
+  ui.archiveBtn.addEventListener('click', () => {
+    playClick();
+    archiveCtrl.open();
   });
 
-  setTimeout(() => {
-    card.classList.add('flipped');
-    spawnConfetti(50);
-  }, 650);
-
-  setTimeout(() => {
-    ui.deck.style.transition = 'opacity .6s .3s';
-    ui.deck.style.opacity = '1';
-    busy = false;
-    syncActionState();
-  }, 1400);
-}
-
-function drawFive() {
-  if (busy || localeLoading) {
-    return;
-  }
-
-  busy = true;
-  syncActionState();
-  captureViewport();
-  const deckRect = ui.deck.getBoundingClientRect();
-  const actionRect = ui.mainBtn.getBoundingClientRect();
-
-  ui.drawnCards.querySelectorAll('.dc').forEach((card) => {
-    card.style.transition = 'all .4s ease-in';
-    card.style.opacity = '0';
-    card.style.transform = 'scale(0.8)';
-    setTimeout(() => card.remove(), 400);
-  });
-
-  const cards = [];
-  for (let index = 0; index < 5; index += 1) {
-    cards.push(pickOne());
-  }
-
-  const layout = multiDrawLayout(5, deckRect, actionRect);
-  ui.deck.style.opacity = '0';
-  spawnFromDeck(deckRect);
-  spawnConfetti(100);
-
-  cards.forEach((index, cardIndex) => {
-    setTimeout(() => {
-      const quote = getQuoteByIndex(currentLocale, index);
-      const card = buildCard(quote, index);
-      card.style.width = `${layout[cardIndex].w}px`;
-      card.style.height = `${layout[cardIndex].h}px`;
-      card.style.zIndex = String(layout[cardIndex].z);
-      card.style.transition = 'none';
-      card.style.left = `${deckRect.left + deckRect.width / 2}px`;
-      card.style.top = `${deckRect.top + deckRect.height / 2}px`;
-      card.style.transform = 'translate(-50%,-50%) scale(0.4)';
-      ui.drawnCards.appendChild(card);
-      attachFanCardInteraction(card, layout[cardIndex]);
-      spawnFromDeck(deckRect);
-
-      commitAnimatedLayout(card, () => {
-        card.classList.add('visible');
-        card.style.transition = 'all .6s cubic-bezier(.25,.46,.45,.94)';
-        card.style.left = `${layout[cardIndex].x}px`;
-        card.style.top = `${layout[cardIndex].y}px`;
-        card.style.transform = fanTransform(layout[cardIndex]);
-      });
-
-      setTimeout(() => {
-        card.classList.add('flipped');
-        card.style.zIndex = String(layout[cardIndex].z);
-        card.style.transform = fanTransform(layout[cardIndex]);
-      }, 700 + cardIndex * 80);
-    }, cardIndex * 250);
-  });
-
-  setTimeout(() => {
-    ui.deck.style.transition = 'opacity .6s .3s';
-    ui.deck.style.opacity = '1';
-    busy = false;
-    syncActionState();
-  }, 3200);
-}
-
-function spawnFromDeck(deckRect) {
-  const centerX = deckRect.left + deckRect.width / 2;
-  const centerY = deckRect.top + deckRect.height / 2;
-  const colors = ['#d4a017', '#f0d060', '#c62828', '#e8dcc8'];
-
-  for (let index = 0; index < 18; index += 1) {
-    const particle = document.createElement('div');
-    const size = 2 + Math.random() * 6;
-    const angle = Math.random() * Math.PI * 2;
-    const spread = 60 + Math.random() * 150;
-    const dx = Math.cos(angle) * spread;
-    const dy = Math.sin(angle) * spread - Math.random() * 80;
-    particle.className = 'particle';
-    particle.style.cssText = `left:${centerX}px;top:${centerY}px;width:${size}px;height:${size}px;background:${colors[Math.random() * colors.length | 0]};border-radius:50%;box-shadow:0 0 ${size * 2}px ${colors[Math.random() * colors.length | 0]};--dx:${dx}px;--dy:${dy}px;animation:burst .9s ease-out forwards`;
-    document.body.appendChild(particle);
-    setTimeout(() => particle.remove(), 1000);
-  }
-}
-
-function spawnConfetti(count) {
-  const colors = ['#d4a017', '#c62828', '#f0d060', '#e8dcc8', '#ff6f00', '#cc3333'];
-
-  for (let index = 0; index < count; index += 1) {
-    const confetti = document.createElement('div');
-    const size = 5 + Math.random() * 8;
-    const x = Math.random() * 100;
-    const duration = 2 + Math.random() * 3;
-    const delay = Math.random() * 0.8;
-    confetti.className = 'confetti';
-    confetti.style.cssText = `left:${x}%;top:-20px;width:${size}px;height:${size * 1.4}px;background:${colors[Math.random() * colors.length | 0]};border-radius:${Math.random() > 0.5 ? '50%' : '2px'};animation:confettiFall ${duration}s ease-in forwards;animation-delay:${delay}s`;
-    document.body.appendChild(confetti);
-    setTimeout(() => confetti.remove(), (duration + delay) * 1000 + 200);
-  }
-}
-
-function injectDynamicKeyframes() {
-  const keyframeStyle = document.createElement('style');
-  keyframeStyle.textContent = `
-@keyframes burst{0%{transform:translate(0,0) scale(1);opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(0);opacity:0}}
-@keyframes confettiFall{0%{transform:translateY(0) rotate(0deg) scale(1);opacity:1}100%{transform:translateY(100vh) rotate(720deg) scale(.3);opacity:0}}
-`;
-  document.head.appendChild(keyframeStyle);
-}
-
-function initBackgroundCanvas() {
-  const ctx = ui.bgCanvas.getContext('2d');
-  let width;
-  let height;
-  const points = [];
-
-  function resize() {
-    width = ui.bgCanvas.width = window.innerWidth;
-    height = ui.bgCanvas.height = window.innerHeight;
-  }
-
-  resize();
-  window.addEventListener('resize', resize);
-
-  for (let index = 0; index < 60; index += 1) {
-    points.push({
-      x: Math.random() * width,
-      y: Math.random() * height,
-      r: 0.5 + Math.random() * 1.5,
-      vx: (Math.random() - 0.5) * 0.3,
-      vy: (Math.random() - 0.5) * 0.3,
-    });
-  }
-
-  function draw() {
-    ctx.clearRect(0, 0, width, height);
-    points.forEach((point) => {
-      point.x += point.vx;
-      point.y += point.vy;
-      if (point.x < 0) point.x = width;
-      if (point.x > width) point.x = 0;
-      if (point.y < 0) point.y = height;
-      if (point.y > height) point.y = 0;
-
-      const alpha = 0.3 + 0.1 * Math.sin(Date.now() * 0.001 + point.x * 0.01);
-      ctx.beginPath();
-      ctx.arc(point.x, point.y, point.r, 0, Math.PI * 2);
-      ctx.fillStyle = `rgba(212,160,23,${alpha})`;
-      ctx.fill();
-    });
-    requestAnimationFrame(draw);
-  }
-
-  draw();
-}
-
-function wireUi() {
-  if (ui.drawAgainBtn) {
-    ui.drawAgainBtn.addEventListener('click', drawOne);
-  }
-  ui.mainBtn.addEventListener('click', drawOne);
-  if (ui.drawFiveBtn) {
-    ui.drawFiveBtn.addEventListener('click', drawFive);
-  }
-  ui.explainOverlay.addEventListener('click', closeExplain);
-  ui.explainBox.addEventListener('click', (event) => event.stopPropagation());
-  ui.closeBtn.addEventListener('click', closeExplain);
   ui.langSelect.addEventListener('change', (event) => {
     void applyLocale(event.target.value, { persist: true }).catch((error) => {
       console.error('Failed to switch locale resources.', error);
     });
   });
 
+  ui.history.addEventListener('click', (event) => {
+    const chip = event.target.closest('button[data-history-index]');
+    if (!chip) return;
+    const index = Number(chip.dataset.historyIndex);
+    const nav = [...recentDraws].reverse();
+    openExplainModal(index, nav);
+  });
+
+  ui.explainOverlay.addEventListener('click', (event) => {
+    if (event.target === ui.explainOverlay) {
+      closeExplainModal();
+    }
+  });
+  ui.closeExplainBtn.addEventListener('click', closeExplainModal);
+  ui.copyQuoteBtn.addEventListener('click', () => void copyActiveQuote());
+  ui.savePosterBtn.addEventListener('click', () => void exportActivePoster());
+  ui.prevCardBtn.addEventListener('click', () => stepExplainModal(-1));
+  ui.nextCardBtn.addEventListener('click', () => stepExplainModal(1));
+
   document.addEventListener('keydown', (event) => {
+    const explainOpen = ui.explainOverlay.classList.contains('is-active');
+    const archiveOpen = archiveCtrl && archiveCtrl.isOpen();
+
     if (event.key === 'Escape') {
-      closeExplain(event);
+      if (explainOpen) closeExplainModal();
+      else if (archiveOpen) archiveCtrl.close();
+      return;
+    }
+
+    if (explainOpen) {
+      if (event.key === 'ArrowLeft') {
+        event.preventDefault();
+        stepExplainModal(-1);
+      } else if (event.key === 'ArrowRight') {
+        event.preventDefault();
+        stepExplainModal(1);
+      }
+      return;
+    }
+
+    if (archiveOpen) return;
+
+    const tag = document.activeElement?.tagName;
+    if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
+
+    if (event.code === 'Space' && document.activeElement === document.body) {
+      event.preventDefault();
+      drawSingle();
+    } else if (event.key === '5') {
+      drawFive();
+    } else if (event.key === 'd' || event.key === 'D') {
+      drawDaily();
     }
   });
 
-  window.addEventListener('scroll', onScrollOrResize, { passive: true });
-  window.addEventListener('resize', onScrollOrResize, { passive: true });
+  if (typeof ResizeObserver !== 'undefined') {
+    let resizeRaf = 0;
+    const ro = new ResizeObserver(() => {
+      if (resizeRaf) cancelAnimationFrame(resizeRaf);
+      resizeRaf = requestAnimationFrame(() => {
+        resizeRaf = 0;
+        refreshMultiCardLayout();
+      });
+    });
+    ro.observe(ui.stage);
+  }
+  window.addEventListener('resize', refreshMultiCardLayout, { passive: true });
 }
 
 async function init() {
   cacheUi();
-  injectDynamicKeyframes();
   renderLanguageOptions();
+
+  archiveCtrl = createArchiveController({
+    overlayEl: ui.archiveOverlay,
+    titleEl: ui.archiveTitle,
+    progressEl: ui.archiveProgressText,
+    progressBarEl: ui.archiveProgressFill,
+    tabsEl: ui.archiveTabs,
+    searchInputEl: ui.archiveSearch,
+    gridEl: ui.archiveGrid,
+    emptyEl: ui.archiveEmpty,
+    emptyTextEl: ui.archiveEmptyText,
+    clearBtnEl: ui.archiveClearBtn,
+    closeBtnEl: ui.closeArchiveBtn,
+    getLocale: () => currentLocale,
+    getCollectedSet: () => collectedSet,
+    t,
+    onSelectCard: (index, navList) => openExplainModal(index, navList),
+  });
+
   wireUi();
-  ui.explainOverlay.setAttribute('aria-hidden', 'true');
   syncActionState();
   await applyLocale(currentLocale);
-  initBackgroundCanvas();
+  fxEngine = createCanvasFx(ui.bgCanvas, ui.fxCanvas);
 }
 
 document.addEventListener('DOMContentLoaded', () => {

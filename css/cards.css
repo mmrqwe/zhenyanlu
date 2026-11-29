@@ -1,0 +1,716 @@
+/* Deck Stack */
+.deck-wrap {
+  position: relative;
+  width: var(--card-w);
+  height: var(--card-h);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 12;
+  transition: opacity 0.42s ease, transform 0.45s var(--ease-out-quint);
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.deck-wrap.is-receded {
+  opacity: 0;
+  transform: scale(0.86) translateY(14px);
+  pointer-events: none;
+}
+
+.deck-wrap.is-charging {
+  animation: deckCharge 0.24s ease-in-out infinite alternate;
+}
+
+@keyframes deckCharge {
+  0% {
+    transform: scale(0.985) rotate(-0.8deg);
+  }
+  100% {
+    transform: scale(1.02) rotate(0.8deg);
+  }
+}
+
+.deck-aura {
+  position: absolute;
+  inset: -18px;
+  border-radius: 28px;
+  background: radial-gradient(circle, rgba(168, 28, 32, 0.34) 0%, rgba(232, 195, 107, 0.12) 48%, transparent 72%);
+  filter: blur(14px);
+  opacity: 0.72;
+  transition: opacity 0.35s, transform 0.35s;
+  pointer-events: none;
+}
+
+.deck-wrap:hover .deck-aura,
+.deck-wrap.is-charging .deck-aura {
+  opacity: 1;
+  transform: scale(1.06);
+}
+
+.deck-card {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--card-radius);
+  transition: transform 0.45s var(--ease-out-quint), box-shadow 0.45s;
+  pointer-events: none;
+}
+
+.deck-card:nth-child(2) {
+  transform: rotate(-4deg) translate(-6px, 2px);
+}
+
+.deck-card:nth-child(3) {
+  transform: rotate(1.5deg) translate(2px, 5px);
+}
+
+.deck-card:nth-child(4) {
+  transform: rotate(5.5deg) translate(7px, 8px);
+}
+
+.deck-wrap:hover .deck-card:nth-child(2) {
+  transform: rotate(-7deg) translate(-12px, -8px);
+}
+
+.deck-wrap:hover .deck-card:nth-child(3) {
+  transform: rotate(0deg) translate(0, -4px);
+}
+
+.deck-wrap:hover .deck-card:nth-child(4) {
+  transform: rotate(8deg) translate(14px, 0);
+}
+
+.deck-hint {
+  position: absolute;
+  bottom: -40px;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font-size: 11.5px;
+  letter-spacing: 1px;
+  color: var(--text-dim);
+  pointer-events: none;
+  transition: opacity 0.3s;
+}
+
+.deck-wrap.is-receded .deck-hint {
+  opacity: 0;
+}
+
+/* Drawn Cards Stage */
+.drawn-stage {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  z-index: 20;
+}
+
+/* Layer 1: Slot (handles stage positioning & fan geometry) */
+.card-slot {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--card-w);
+  height: var(--card-h);
+  perspective: 1400px;
+  pointer-events: auto;
+  cursor: pointer;
+  outline: none;
+  z-index: var(--fan-z, 22);
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.55);
+  transition:
+    transform 0.62s var(--ease-out-quint),
+    opacity 0.45s ease,
+    filter 0.35s ease;
+  will-change: transform, opacity;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.card-slot.is-entered {
+  opacity: 1;
+  transform: translate(calc(-50% + var(--fan-x, 0px)), calc(-50% + var(--fan-y, 0px)))
+    rotate(var(--fan-rot, 0deg))
+    scale(var(--fan-scale, 1));
+}
+
+.card-slot.is-leaving {
+  opacity: 0;
+  transform: translate(calc(-50% + var(--fan-x, 0px)), calc(-50% + var(--fan-y, 0px) - 24px))
+    scale(0.84);
+  pointer-events: none;
+}
+
+.drawn-stage.is-multi.has-hover .card-slot:not(.is-focused) {
+  filter: brightness(0.76) saturate(0.92);
+}
+
+.card-slot.is-focused {
+  z-index: 40;
+  transform: translate(calc(-50% + var(--fan-x, 0px)), calc(-50% + var(--fan-y, 0px) - 24px))
+    rotate(calc(var(--fan-rot, 0deg) * 0.25))
+    scale(calc(var(--fan-scale, 1) * 1.05));
+}
+
+/* Layer 2: 3D Pointer Tilt */
+.card-tilt {
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 0.22s ease-out;
+}
+
+/* Layer 3: 3D Flipper */
+.card-flipper {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.92s var(--ease-flip);
+}
+
+.card-slot.is-flipped .card-flipper {
+  transform: rotateY(180deg);
+}
+
+/* Layer 4: Card Faces */
+.card-face {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--card-radius);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Foil & Pointer Glare Overlays */
+.card-foil,
+.card-glare {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+}
+
+.card-foil {
+  z-index: 4;
+  opacity: 0.22;
+  mix-blend-mode: screen;
+  background: linear-gradient(
+    118deg,
+    transparent 18%,
+    rgba(255, 243, 201, 0.18) 38%,
+    rgba(232, 195, 107, 0.34) 48%,
+    rgba(255, 255, 255, 0.14) 54%,
+    transparent 76%
+  );
+  background-size: 220% 220%;
+  background-position: var(--gx, 50%) var(--gy, 50%);
+  transition: opacity 0.3s ease;
+}
+
+.card-glare {
+  z-index: 5;
+  opacity: var(--glare-op, 0);
+  background: radial-gradient(
+    circle at var(--gx, 50%) var(--gy, 50%),
+    rgba(255, 243, 201, 0.28) 0%,
+    rgba(232, 195, 107, 0.1) 28%,
+    transparent 62%
+  );
+  transition: opacity 0.28s ease;
+}
+
+.card-slot[data-tier='poem'] .card-foil {
+  opacity: 0.36;
+  background: linear-gradient(
+    118deg,
+    transparent 15%,
+    rgba(255, 232, 163, 0.24) 34%,
+    rgba(246, 173, 120, 0.22) 45%,
+    rgba(255, 249, 218, 0.42) 52%,
+    rgba(196, 146, 52, 0.2) 60%,
+    transparent 80%
+  );
+  background-size: 220% 220%;
+}
+
+/* Card Back (Lacquer Cinnabar + Gold Emboss) */
+.card-back {
+  background:
+    radial-gradient(circle at 50% 34%, rgba(168, 28, 32, 0.72) 0%, rgba(78, 10, 12, 0.96) 58%, #280406 100%);
+  border: 1.5px solid var(--gold-line-strong);
+  box-shadow:
+    0 20px 50px rgba(0, 0, 0, 0.76),
+    0 0 36px rgba(143, 22, 25, 0.34),
+    inset 0 0 28px rgba(0, 0, 0, 0.55);
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  text-align: center;
+}
+
+.card-back::before {
+  content: '';
+  position: absolute;
+  inset: 9px;
+  border-radius: calc(var(--card-radius) - 6px);
+  border: 1px solid rgba(232, 195, 107, 0.36);
+  pointer-events: none;
+}
+
+.card-back::after {
+  content: '';
+  position: absolute;
+  inset: 14px;
+  border-radius: calc(var(--card-radius) - 10px);
+  border: 1px dashed rgba(232, 195, 107, 0.16);
+  pointer-events: none;
+}
+
+.card-back-pattern {
+  position: absolute;
+  inset: 0;
+  opacity: 0.18;
+  pointer-events: none;
+  background-image:
+    radial-gradient(circle at 50% 42%, transparent 32%, rgba(232, 195, 107, 0.25) 32.5%, transparent 33.5%),
+    radial-gradient(circle at 50% 42%, transparent 48%, rgba(232, 195, 107, 0.18) 48.5%, transparent 49.5%);
+}
+
+.corner-ornament {
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  color: var(--gold-2);
+  opacity: 0.65;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.corner-ornament--tl { top: 14px; left: 14px; }
+.corner-ornament--tr { top: 14px; right: 14px; transform: scaleX(-1); }
+.corner-ornament--bl { bottom: 14px; left: 14px; transform: scaleY(-1); }
+.corner-ornament--br { bottom: 14px; right: 14px; transform: scale(-1, -1); }
+
+.card-front .corner-ornament {
+  width: 15px;
+  height: 15px;
+  opacity: 0.48;
+}
+
+.card-front .corner-ornament--tl { top: 11px; left: 11px; }
+.card-front .corner-ornament--tr { top: 11px; right: 11px; }
+.card-front .corner-ornament--bl { bottom: 11px; left: 11px; }
+.card-front .corner-ornament--br { bottom: 11px; right: 11px; }
+
+.card-back-stars {
+  position: relative;
+  z-index: 2;
+  font-size: 10px;
+  color: var(--gold-2);
+  letter-spacing: 5px;
+  opacity: 0.72;
+}
+
+.card-portrait-frame {
+  position: relative;
+  z-index: 2;
+  width: 98px;
+  height: 120px;
+  margin: 14px 0 12px;
+  border-radius: 49px 49px 10px 10px;
+  padding: 4px;
+  background: linear-gradient(160deg, var(--gold-1), var(--gold-3), var(--gold-4));
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55), 0 0 20px rgba(232, 195, 107, 0.18);
+}
+
+.card-portrait-inner {
+  width: 100%;
+  height: 100%;
+  border-radius: 45px 45px 7px 7px;
+  overflow: hidden;
+  background: #2b0709;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.card-portrait-inner::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 35%, transparent 45%, rgba(43, 7, 9, 0.58) 100%);
+  pointer-events: none;
+}
+
+.card-portrait-inner img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 20%;
+  filter: sepia(0.32) contrast(1.06) brightness(0.95);
+}
+
+.card-portrait-inner img[data-fallback='true'] {
+  filter: none;
+}
+
+.card-back-name {
+  position: relative;
+  z-index: 2;
+  font-family: var(--font-serif);
+  color: var(--gold-1);
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 6px;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.65);
+}
+
+.card-back-series {
+  position: relative;
+  z-index: 2;
+  color: var(--gold-2);
+  font-size: 11px;
+  letter-spacing: 3px;
+  opacity: 0.78;
+  margin-top: 4px;
+}
+
+/* Card Front (Obsidian Gold Collector Face) */
+.card-front {
+  transform: rotateY(180deg);
+  background:
+    radial-gradient(circle at 50% 18%, rgba(143, 22, 25, 0.22) 0%, transparent 56%),
+    linear-gradient(165deg, #1b1316 0%, #110c0e 58%, #180c0d 100%);
+  border: 1.5px solid var(--gold-line-strong);
+  box-shadow:
+    0 22px 54px rgba(0, 0, 0, 0.78),
+    0 0 42px rgba(232, 195, 107, 0.14),
+    inset 0 0 36px rgba(0, 0, 0, 0.55);
+  padding: 20px 20px 16px;
+  justify-content: space-between;
+}
+
+.card-front::before {
+  content: '';
+  position: absolute;
+  inset: 8px;
+  border-radius: calc(var(--card-radius) - 6px);
+  border: 1px solid rgba(232, 195, 107, 0.22);
+  pointer-events: none;
+}
+
+/* Tier Variants */
+.card-slot[data-tier='poem'] .card-front {
+  border-color: var(--tier-poem-border);
+  background:
+    radial-gradient(circle at 50% 14%, rgba(232, 195, 107, 0.22) 0%, transparent 56%),
+    radial-gradient(circle at 50% 90%, rgba(143, 22, 25, 0.25) 0%, transparent 52%),
+    linear-gradient(165deg, #211711 0%, #120d0c 55%, #1d110e 100%);
+  box-shadow:
+    0 24px 60px rgba(0, 0, 0, 0.82),
+    0 0 46px var(--tier-poem-glow),
+    inset 0 0 36px rgba(232, 195, 107, 0.08);
+}
+
+.card-slot[data-tier='original'] .card-front {
+  border-color: var(--tier-original-border);
+  box-shadow:
+    0 22px 54px rgba(0, 0, 0, 0.78),
+    0 0 38px var(--tier-original-glow),
+    inset 0 0 36px rgba(0, 0, 0, 0.52);
+}
+
+.card-slot[data-tier='digest'] .card-front {
+  border-color: var(--tier-digest-border);
+  box-shadow:
+    0 20px 50px rgba(0, 0, 0, 0.75),
+    0 0 30px var(--tier-digest-glow),
+    inset 0 0 36px rgba(0, 0, 0, 0.55);
+}
+
+/* Card Front Header */
+.cf-head {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 0 8px 8px;
+  border-bottom: 1px solid rgba(232, 195, 107, 0.14);
+}
+
+.cf-tier {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.6px;
+  border: 1px solid rgba(232, 195, 107, 0.25);
+}
+
+.card-slot[data-tier='poem'] .cf-tier {
+  background: var(--tier-poem-badge-bg);
+  color: var(--tier-poem-badge-fg);
+  border-color: rgba(255, 234, 168, 0.42);
+}
+
+.card-slot[data-tier='original'] .cf-tier {
+  background: var(--tier-original-badge-bg);
+  color: var(--tier-original-badge-fg);
+  border-color: rgba(212, 72, 72, 0.42);
+}
+
+.card-slot[data-tier='digest'] .cf-tier {
+  background: var(--tier-digest-badge-bg);
+  color: var(--tier-digest-badge-fg);
+  border-color: rgba(196, 146, 52, 0.34);
+}
+
+.cf-meta-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 10.5px;
+  color: var(--text-dim);
+  font-variant-numeric: tabular-nums;
+}
+
+.cf-badge {
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+.cf-badge--new {
+  background: rgba(232, 195, 107, 0.2);
+  color: var(--gold-1);
+  border: 1px solid rgba(232, 195, 107, 0.45);
+}
+
+.cf-badge--daily {
+  background: rgba(196, 40, 40, 0.32);
+  color: #ffd7c2;
+  border: 1px solid rgba(224, 96, 96, 0.48);
+}
+
+/* Card Front Body */
+.cf-body {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 8px 2px;
+}
+
+.cf-quote-mark {
+  font-family: var(--font-serif);
+  font-size: 28px;
+  line-height: 0.9;
+  color: var(--gold-2);
+  opacity: 0.32;
+  user-select: none;
+}
+
+.cf-quote-mark--end {
+  text-align: right;
+  margin-top: 2px;
+}
+
+.qt {
+  font-family: var(--font-serif);
+  color: var(--text-ivory);
+  line-height: 1.72;
+  text-align: start;
+  overflow-wrap: anywhere;
+  word-break: normal;
+  hyphens: auto;
+  overflow-y: auto;
+  max-height: 100%;
+  padding: 4px 2px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(232, 195, 107, 0.3) transparent;
+}
+
+.qt--xl {
+  font-size: 20px;
+  line-height: 1.78;
+}
+
+.qt--lg {
+  font-size: 17.5px;
+  line-height: 1.74;
+}
+
+.qt--md {
+  font-size: 15.5px;
+  line-height: 1.66;
+}
+
+.qt--sm {
+  font-size: 14px;
+  line-height: 1.56;
+}
+
+.qt--xs {
+  font-size: 12.8px;
+  line-height: 1.48;
+}
+
+/* Card Front Footer */
+.cf-foot {
+  position: relative;
+  z-index: 2;
+  padding: 10px 8px 0;
+  border-top: 1px solid rgba(232, 195, 107, 0.14);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.cf-source-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.qs {
+  flex: 1;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--gold-2);
+  opacity: 0.9;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.seal-stamp {
+  flex-shrink: 0;
+  padding: 3px 5px;
+  border: 1.5px solid rgba(196, 40, 40, 0.78);
+  border-radius: 3px;
+  color: #e45d52;
+  font-family: var(--font-serif);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: 1px;
+  background: rgba(143, 22, 25, 0.14);
+  transform: rotate(-3deg);
+  user-select: none;
+}
+
+.tap-hint {
+  font-size: 10px;
+  letter-spacing: 0.8px;
+  color: var(--text-dim);
+  text-align: center;
+  animation: tapPulse 2.4s ease-in-out infinite;
+}
+
+@keyframes tapPulse {
+  0%, 100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 0.92;
+  }
+}
+
+/* Mobile Multi-draw Horizontal Snap Gallery */
+@media (max-width: 679px) {
+  .drawn-stage.is-multi {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow-x: auto;
+    overflow-y: visible;
+    justify-content: flex-start;
+    align-items: center;
+    gap: 14px;
+    padding: 12px calc(50% - var(--card-w) / 2);
+    scroll-snap-type: x mandatory;
+    pointer-events: auto;
+    scrollbar-width: none;
+  }
+
+  .drawn-stage.is-multi::-webkit-scrollbar {
+    display: none;
+  }
+
+  .drawn-stage.is-multi .card-slot {
+    position: relative;
+    left: auto;
+    top: auto;
+    flex: 0 0 var(--card-w);
+    scroll-snap-align: center;
+    transform: translateY(18px) scale(0.86);
+  }
+
+  .drawn-stage.is-multi .card-slot.is-entered {
+    transform: none;
+  }
+
+  .drawn-stage.is-multi .card-slot.is-focused {
+    transform: translateY(-6px) scale(1.02);
+  }
+
+  .drawn-stage.is-multi .card-slot.is-leaving {
+    transform: translateY(-16px) scale(0.84);
+  }
+}
+
+@media (max-width: 520px) {
+  .card-portrait-frame {
+    width: 82px;
+    height: 100px;
+    margin: 10px 0;
+  }
+
+  .card-front {
+    padding: 16px 16px 14px;
+  }
+
+  .qt--xl { font-size: 18px; }
+  .qt--lg { font-size: 16px; }
+  .qt--md { font-size: 14.5px; }
+  .qt--sm { font-size: 13px; }
+  .qt--xs { font-size: 12px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card-slot,
+  .card-tilt,
+  .card-flipper,
+  .deck-card,
+  .deck-wrap {
+    transition-duration: 0.15s !important;
+  }
+
+  .deck-wrap.is-charging,
+  .tap-hint {
+    animation: none !important;
+  }
+}
