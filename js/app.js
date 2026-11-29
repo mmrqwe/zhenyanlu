@@ -114,8 +114,6 @@ function cacheUi() {
   ui.dailyBtn = document.getElementById('dailyBtn');
   ui.resetBtn = document.getElementById('resetBtn');
   ui.history = document.getElementById('history');
-  ui.quoteCount = document.getElementById('quoteCount');
-  ui.keyboardHint = document.getElementById('keyboardHint');
 
   ui.explainOverlay = document.getElementById('explainOverlay');
   ui.explainBox = document.getElementById('explainBox');
@@ -660,8 +658,6 @@ async function applyLocale(nextLocale, { persist = false } = {}) {
     ui.drawFiveBtn.textContent = t('drawFive');
     ui.dailyBtn.textContent = t('dailyDraw');
     ui.resetBtn.textContent = t('returnToDeck');
-    ui.keyboardHint.textContent = t('keyboardHint');
-    ui.quoteCount.textContent = t('quoteCount', { count: getQuoteCount() });
     ui.langSelect.value = messages.code;
     ui.langSelect.setAttribute('aria-label', t('languageLabel'));
 
